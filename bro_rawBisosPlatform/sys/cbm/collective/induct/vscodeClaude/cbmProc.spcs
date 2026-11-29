@@ -26,5 +26,5 @@ from bisos.capability import cbmProc_seedInfo
 
 cbmProc_seedInfo.setup(
     capabilityName="vscodeClaude",
-    cbsSpec="/bisos/git/bxRepos/bisos-pip/vscodeClaude/py3/bin/vscodeClaude-cbs.pcs",
+    cbsSpec="vscodeClaude-cbs.pcs",     # from bisos.vscodeClaude (cbmBootstrap-sbom.pcs)
 )
