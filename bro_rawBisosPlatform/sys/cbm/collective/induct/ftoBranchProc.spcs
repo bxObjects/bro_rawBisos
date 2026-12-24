@@ -28,6 +28,7 @@ branchesOrdered = [
     "lcntCore",
     "lcntBases",          # after lcntCore: its toolchain
     "lcntMultiMedia",     # after lcntCore
+    "av",                 # bisos.av dispensers; independent of lcnt (a lower layer of its multimedia)
 ]
 
 leavesOrdered = [

@@ -47,6 +47,10 @@ repo's work in this session was concentrated in
 first =induct= leaf with a =cbmProc.spcs= (pointer to bisos-pip/vscodeClaude's
 =vscodeClaude-cbs.pcs=; gate available). Recorded in bisos-pip/vscodeClaude AI-WorkPlan.org 4.1.
 
+2026-12-24: a leaf planted from another repo's work: =collective/induct/av/= (pointer to bisos-pip/av's
+=av-cbs.pcs=, absolute until a release carries it; =verifySpec= =av-assemble.cs -i toolchainCheck=; gate
+available), and =av= last in the induct =branchesOrdered=. Recorded in bisos-pip/av AI-WorkPlan.org 2.2.
+
 As of 2026-08-15:
 
 - CBM tree populated with the first live capability leaf (airflow
@@ -88,7 +92,8 @@ AI-DevStatus.org); the tools are in bisos.pals (=palsOfSys.cs=, =palsHereInfo.cs
 2026-11-13 (uncommitted; recorded in bisos-pip/capability's AI-WorkPlan.org 4.7 and Stage 4's survey,
 pointer not a copy):
 - =bro_rawBisosPlatform/sys/cbm/collective/induct/ftoBranchProc.spcs= (new): =branchesOrdered=
-  pltfrmDevelBecome, lcntCore, lcntBases, lcntMultiMedia, emacsSrcBuild, bleeBuild, vscodeClaude.
+  pltfrmDevelBecome, lcntCore, lcntBases, lcntMultiMedia, emacsSrcBuild, bleeBuild, vscodeClaude
+  (av added 2026-12-24).
   =fullyMaterialize= walks it last, after =pals=.
 - 21 =cbmProc.status= files gained the log lines of that day's runs (the six packages, nginx, the four
   Node sites, a full =fullyMaterialize=); "ok" there is not proof (=g_csMain=, capability 4.8).

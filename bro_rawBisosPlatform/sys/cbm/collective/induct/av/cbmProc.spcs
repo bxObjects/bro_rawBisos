@@ -1,0 +1,35 @@
+#!/usr/bin/env python
+
+""" #+begin_org
+* cbmProc.spcs --- av as a collective-realm induct capability
+*
+* Planted location: sys/cbm/collective/induct/av/cbmProc.spcs
+* Realm:            collective
+* CapabilityType:   induct     (non-service software induction)
+* CapabilityName:   av         (bisos.av: PDF, image, audio and video dispensers)
+*
+* CBM sits on top of CBS --- it does NOT duplicate CBS content.
+* This file is a *pointer* to the CBS executable. cbm_* verbs
+* subprocess-invoke that executable at dispatch time.
+*
+* No cbmBootstrap-sbom.pcs yet: bisos.av 0.1 on PyPI predates av-cbs.pcs. The clone comes from bsip4's
+* bxRepos-gitist.pcs, and the CBS's av-sbom.pcs and av-assemble.cs are on PATH once that clone is
+* installed (py3/pypiProc.sh -i pkgReInstall). Once a release carries the CBS: a bootstrap with
+* pp("bisos.av") and a basename cbsSpec, as the vscodeClaude leaf.
+*
+* cbsSpec resolution:
+*   - "/some/path" or path with '/'  -> use as-is (absolute lock)
+*   - bare basename                  -> shutil.which() against PATH
+#+end_org """
+
+# --- atexit hook: register cbmProc-seed.cs as this file's seed ---
+from bisos.capability import cbmProc_seed  # noqa: F401  _atExit_
+
+# --- declare which capability this leaf represents + point to CBS ---
+from bisos.capability import cbmProc_seedInfo
+
+cbmProc_seedInfo.setup(
+    capabilityName="av",
+    cbsSpec="/bisos/git/bxRepos/bisos-pip/av/py3/bin/av-cbs.pcs",
+    verifySpec="av-assemble.cs -i toolchainCheck",
+)
