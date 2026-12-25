@@ -312,6 +312,12 @@ work around locally here.
 # eval: (setq-local toc-org-max-depth 4)
 # End:
 
+* Records Outside This Repo's Import Chain
+  - <2026-12-25> =bro_rawBisosPlatform= is the Generic-Public Platform-BXO, laid out as a pmp_ BPO: =GAG-raw_/self/=
+    (=container.fps=, =box.fps=), =GAG-raw_/steady/net/networkMode.fp=, =sysChar/= (=detected= values) and the
+    link =var -> /bisos/var/bpoId/bro_rawBisosPlatform=. Decided and recorded in modelAndTerminology, TODO 2.2:
+    /bisos/git/bxRepos/blee-binders/bisos-core/modelAndTerminology/AI-WorkPlan.org
+
 # Local Variables:
 # eval: (setq-local toc-org-max-depth 4)
 # End:

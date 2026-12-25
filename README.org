@@ -67,8 +67,8 @@ several of them are surfaced as symlinks under =/bisos/=. Each has
 
 Symlinked to =/bisos/platform/= on a raw-bisos system. Owns the
 =sys/= subtree (which represents *this* platform, the running one)
-and the *CBM tree* at =sys/cbm/=, where capability-bundle
-specifications are planted and gated for materialization.
+and the *CBM tree* at =sys/cbm/=: the generic sysChar-BXO's CBM
+leaves, each a pointer to a CBS plus its gate.
 
 See: [[file:bro_rawBisosPlatform/README.org][bro_rawBisosPlatform/README.org]]
 
@@ -97,11 +97,11 @@ accounts.
 
 Active work is on =bro_rawBisosPlatform/= --- specifically the CBM
 tree at =bro_rawBisosPlatform/sys/cbm/=. This is where BISOS
-capabilities (airflow, nextcloud, lcnt, ...) are declared as CBS
-(Capability Bundle Specifications) and gated for materialization
-via =cbmProc.spcs= + =cbmProc.control=. Airflow is the first
-concrete leaf, planted at =sys/cbm/collective/hereWeb/airflow/=.
-See the platform README for details.
+capabilities (airflow, kafka, lcnt, ...) are planted as CBM leaves:
+=cbmProc.spcs= points to the capability's CBS (in its package) and
+=cbmProc.control= gates it. See the platform README for this tree,
+and the modelAndTerminology panel for the terms:
+[[file:/bisos/git/bxRepos/blee-binders/bisos-core/modelAndTerminology/_nodeBase_/fullUsagePanel-en.org::BISOS-Capability][BISOS Capabilities, CBMs and CapabilityQualifiers]].
 
 # Local Variables:
 # eval: (setq-local toc-org-max-depth 3)
