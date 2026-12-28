@@ -1,0 +1,5 @@
+# Registrations written by the site registrar of a Generic-Public platform: ignored, never kept.
+/boxes/*
+!/boxes/.gitkeep
+/assign/Generic/Auto/Generic/*
+!/assign/Generic/Auto/Generic/.gitkeep

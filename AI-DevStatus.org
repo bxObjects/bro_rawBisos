@@ -25,7 +25,23 @@ Note to a fresh Claude: this file is intentionally sparse at project start.
 Fill in the sections below when asked to update, following the structure provided.
 
 * Current State
-- 2026-11-26 (from a bisos-pip/b session; uncommitted): the 19 leaves of
+- 2026-12-28 (from a bisos-pip/av session, for bisos-pip/netbox AI-WorkPlan.org 2.7): the leaf
+  =site/hereWeb/netbox/= (NetBox at =netbox.internal=; absolute =cbsSpec=, no bootstrap: bisos.netbox is not on
+  PyPI; gate =available=). Materialized and verified on the dev host from this leaf.
+- 2026-12-28 (from a bisos-pip/av session, for bisos-pip/siteRegistrars AI-WorkPlan.org 2.1 and facter's 2.5): the Materializer (bisos.capability =cbaMaterializer=). Two leaves of one CBS,
+  =site/rpyc/siteRegistrars/= (the performer) and =collective/rpyc/siteRegistrars/= (the invokers), gates
+  =available=, =verifySpec= with ={materializer}=; facterPerf's =verifySpec= too. The dummy site: in
+  =bro_rawBisosSite/registrars/{box,container}/= the =inv.fps= (=['localhost']=) and =perf.fps= (the store),
+  and the store =bro_rawBisosSiteRegistrars/= (=boxes/=, =assign/Generic/Auto/Generic/=), whose
+  registrations =.gitignore= ignores: on Generic-Public the platform is its own site's registrar.
+  *Push only after the bisos.capability and bisos.siteRegistrars releases*: older ones lack the
+  Materializer and the renamed CBS (the leaves' absolute =cbsSpec= needs a clone installed anyway).
+- 2026-12-26 (from a bisos-pip/av session, for bisos-pip/facter AI-WorkPlan.org 2.4): the
+  first =rpyc= leaf, =collective/rpyc/facterPerf/= (=cbmProc.spcs= with an absolute =cbsSpec= to facter's
+  =facter-cbs.pcs=, =verifySpec= =facter-assemble.cs -i verify=; gate =available=; its blank README
+  removed). =sys/cbm/facter-cbs-is-np-sysd.cs=, a link to facter's CBS under its old name, removed: the
+  leaf replaces it. =rpyc/= is not walked yet (facter 2.6).
+- 2026-11-26 (from a bisos-pip/b session): the 19 leaves of
   =bro_rawBisosPlatform/sys/cbm/collective/= declare what bisos.capability's =cbm_verify= checks
   (=verifyUnits=, =verifySpec=; gatsbyBxSidebar =hereName="starterSidebar"=), and the PALS example
   leaf was replanted with its =hereName= and =siteVerify= (bisos-pip/capability AI-WorkPlan.org
@@ -72,7 +88,7 @@ side.
 Other subdirectories (=bro_rawBisosPals=, =bro_rawBisosSite=,
 =bro_rawBisosUser=, =bro_rawBisosDefaultUser=) untouched this session.
 
-2026-10-18/19 (the pals realm and the first PALS site; uncommitted). Planned and recorded in
+2026-10-18/19 (the pals realm and the first PALS site). Planned and recorded in
 =bro_rawBisosPals/bySmb/example/web/astro/= (its own initiateSub: AI-WorkPlan.org 2.1--2.6,
 AI-DevStatus.org); the tools are in bisos.pals (=palsOfSys.cs=, =palsHereInfo.cs=). Here:
 - =bro_rawBisosPals/bySmb/example/web/astro/= --- the Libre-Halaal Foundation's Astro site,
@@ -114,7 +130,7 @@ bro_rawBisos/                       # this repo (one BRO)
 │       │   └── bro_rawBisosPals/value  # FP pointer to sibling
 │       └── cbm/                    # Capability Bundle Materialization tree
 │           ├── platform/           # realm (empty)
-│           ├── site/               # realm (empty)
+│           ├── site/               # realm: rpyc/siteRegistrars/ (performer), hereWeb/netbox/ (2026-12-28)
 │           ├── pals/               # realm (empty)
 │           ├── user/               # realm (empty)
 │           └── collective/         # realm (populated)
@@ -126,10 +142,12 @@ bro_rawBisos/                       # this repo (one BRO)
 │               │       └── cbmBootstrap-sbom.pcs   # pip bisos.airflow into bisos3
 │               ├── hereMail/       # capabilityType (empty)
 │               ├── rpyc/           # capabilityType
-│               │   └── facterPerf/ # (README only, no cbmProc.spcs)
-│               └── induct/         # capabilityType (empty)
+│               │   ├── facterPerf/ # cbmProc.spcs, cbmProc.control (since 2026-12-26)
+│               │   └── siteRegistrars/ # the invokers (since 2026-12-28)
+│               └── induct/         # capabilityType
 ├── bro_rawBisosPals/               # PALS placeholder
-├── bro_rawBisosSite/               # -> /bisos/site/ on raw-bisos
+├── bro_rawBisosSite/               # -> /bisos/site/ on raw-bisos; registrars/ (the dummy site)
+├── bro_rawBisosSiteRegistrars/     # its registrar's store; registrations ignored by git
 ├── bro_rawBisosUser/               # for ~/bpos/
 └── bro_rawBisosDefaultUser/        # defaults inherited by new /bxo/ accounts
 #+END_EXAMPLE
@@ -224,8 +242,7 @@ Also verified directly at the airflow leaf (not just via walker):
   planted.
 
 - *Other capability types under =collective/= are mostly empty.*
-  =hereMail/= has no leaf; =induct/= has no leaf; =rpyc/facterPerf/=
-  has a README but no =cbmProc.spcs= yet.
+  =hereMail/= has no leaf; =rpyc/facterPerf/= has had its =cbmProc.spcs= since 2026-12-26.
 
 - *No walker at higher levels.* Only one =ftoBranchProc.spcs= exists,
   at =collective/=. Could add higher ones (=sys/cbm/=, =sys/=) later.

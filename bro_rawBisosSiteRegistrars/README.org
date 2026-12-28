@@ -1,0 +1,13 @@
+#+title: bro_rawBisosSiteRegistrars: the registrations store of the generic site
+
+The store of the site registrars (bisos.siteRegistrars) of =bro_rawBisosSite=, the dummy site that
+=/bisos/site= points to on a Generic-Public platform. On a real site the stores are BPOs
+(=pmb_<site>-boxes=, =pmc_<site>-containers=); here one bro_ holds both:
+
+| =boxes/=  | the box registrations (=perfSiteRegBox=, =config_siteBoxesBaseObtain=)              |
+| =assign/= | the container registrations (=perfSiteRegContainer=, =<model>/<abode>/<purpose>/<nu>=);  |
+|           | only Generic-Public's =Generic/Auto/Generic/= is here, as =GAG-raw_= is            |
+
+The site points here from =bro_rawBisosSite/registrars/{box,container}/perf.fps= (=regBoxesBpoId=,
+=regContainersBpoId=, a path). Registrations are written (the platform registers itself with its own
+registrar, for regression testing) and ignored by git (=.gitignore=): updates are never kept.

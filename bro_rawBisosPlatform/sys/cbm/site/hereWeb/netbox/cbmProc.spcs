@@ -1,0 +1,35 @@
+#!/usr/bin/env python
+
+""" #+begin_org
+* cbmProc.spcs --- NetBox as a hereWeb-site capability
+*
+* Planted location: sys/cbm/site/hereWeb/netbox/cbmProc.spcs
+* Realm:            site       (one NetBox per site: the CMDB's projection)
+* CapabilityType:   hereWeb    (HTTP via .internal fake domain)
+* CapabilityName:   netbox (NetBox as netbox.internal)
+*
+* CBM sits on top of CBS --- it does NOT duplicate CBS content.
+* This file is a *pointer* to the CBS executable. cbm_* verbs
+* subprocess-invoke that executable at dispatch time, with --materializer=<bxo>:site/hereWeb.
+*
+* No cbmBootstrap-sbom.pcs yet: bisos.netbox is not on PyPI. The clone comes from the platform (bsip4's
+* bxRepos-gitist.pcs), installed with py3/pypiProc.sh; then a bootstrap with pp("bisos.netbox") and a
+* basename cbsSpec. Needs bisos.postgres's server (collective/hereWeb's postgres, or postgres-cbs.pcs).
+*
+* cbsSpec resolution:
+*   - "/some/path" or path with '/'  -> use as-is (absolute lock)
+*   - bare basename                  -> shutil.which() against PATH
+#+end_org """
+
+# --- atexit hook: register cbmProc-seed.cs as this file's seed ---
+from bisos.capability import cbmProc_seed  # noqa: F401  _atExit_
+
+# --- declare which capability this leaf represents + point to CBS ---
+from bisos.capability import cbmProc_seedInfo
+
+cbmProc_seedInfo.setup(
+    capabilityName="netbox",
+    cbsSpec="/bisos/git/bxRepos/bisos-pip/netbox/py3/bin/netbox-cbs.pcs",
+    verifyUnits=["netbox", "netbox-rq"],
+    verifySpec="netboxAdmin.cs -i driftCheck",
+)
