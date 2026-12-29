@@ -1,0 +1,39 @@
+#!/usr/bin/env python
+
+""" #+begin_org
+* cbmProc.spcs --- kvm as a platform-realm virt capability
+*
+* Planted location: sys/cbm/platform/virt/sysd/kvm/cbmProc.spcs
+* Realm:            platform
+* SubRealm:         virt       (the platform becomes an enclosure of other platforms)
+* Machinery:        sysd       (pkgd units: libvirtd.socket, libvirtd.service)
+* CapabilityName:   kvm        (bisos.kvm: qemu/kvm and libvirt; the platform becomes a Host)
+*
+* CBM sits on top of CBS --- it does NOT duplicate CBS content.
+* This file is a *pointer* to the CBS executable. cbm_* verbs
+* subprocess-invoke that executable at dispatch time.
+*
+* The CBS qualifies on the detected PlatformModel: pure and host.kvm --- bare metal only; in a guest or
+* a container cbs_materialize reports CapabilityDisqualified before anything is installed.
+* The groups libvirt and kvm are not set by the capability.
+*
+* No cbmBootstrap-sbom.pcs yet: bisos.kvm is not on PyPI; kvm-cbs.pcs is named
+* by its absolute path until a release carries it; then a bootstrap with pp("bisos.kvm") and a
+* basename cbsSpec.
+*
+* cbsSpec resolution:
+*   - "/some/path" or path with '/'  -> use as-is (absolute lock)
+*   - bare basename                  -> shutil.which() against PATH
+#+end_org """
+
+# --- atexit hook: register cbmProc-seed.cs as this file's seed ---
+from bisos.capability import cbmProc_seed  # noqa: F401  _atExit_
+
+# --- declare which capability this leaf represents + point to CBS ---
+from bisos.capability import cbmProc_seedInfo
+
+cbmProc_seedInfo.setup(
+    capabilityName="kvm",
+    cbsSpec="/bisos/git/bxRepos/bisos-pip/kvm/py3/bin/kvm-cbs.pcs",
+    verifySpec="/bisos/git/bxRepos/bisos-pip/kvm/py3/bin/kvm-assemble.cs -i fullVerify",
+)

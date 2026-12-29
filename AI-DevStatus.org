@@ -25,6 +25,15 @@ Note to a fresh Claude: this file is intentionally sparse at project start.
 Fill in the sections below when asked to update, following the structure provided.
 
 * Current State
+- 2026-12-29 (from a bisos-pip/av session, for bisos-pip/kvm AI-WorkPlan.org 2.1): the leaf
+  =platform/virt/sysd/kvm/= (bisos.kvm; =pure= and =host.kvm= only; absolute =cbsSpec=, no bootstrap: not on
+  PyPI; gate =available=), after =dockerProc= in =platform/virt/sysd='s =branchesOrdered=. Disqualified here.
+- 2026-12-29 (from a bisos-pip/av session, for bisos-pip/dockerProc AI-WorkPlan.org 12.1): the platform realm's
+  first leaf, =platform/virt/sysd/dockerProc/= (sub-realm =virt=, machinery =sysd=; absolute =cbsSpec=, no
+  bootstrap; gate =available=), its three =ftoBranchProc.spcs= (=platform/=, =virt/=, =virt/sysd/=; kvm to
+  come) and =platform/README.org=. Disqualified here (a docker container); not materialized on a box or guest.
+  Needs the bisos.capability and bisos.platform clones installed (or their releases): older ones lack
+  =platformModels= and the sub-realm materializer.
 - 2026-12-28 (from a bisos-pip/av session, for bisos-pip/netbox AI-WorkPlan.org 2.7): the leaf
   =site/hereWeb/netbox/= (NetBox at =netbox.internal=; absolute =cbsSpec=, no bootstrap: bisos.netbox is not on
   PyPI; gate =available=). Materialized and verified on the dev host from this leaf.
@@ -285,6 +294,11 @@ types today (=hereWeb=, =hereMail=, =rpyc=, =induct=). Not "band"
 Rationale: separates *ownership* (realm --- which BXO customizes
 this) from *delivery mode* (capability type --- HTTP vs mail vs
 service vs non-service).
+
+Extended 2026-12-29 (Mohsen): =sys/cbm/<realm>[/<subRealm>...]/<machinery>/<capabilityName>/=. Sub-realms
+group within a realm (=platform/virt=); the capability type is the *machinery* in use, and =sysd= joins
+it (units run; =induct= means no units). bisos.capability's =materializerOf= reads the realm first and
+the machinery last.
 
 ** =here= renamed to =hereWeb= (with =hereMail= peer created)
 

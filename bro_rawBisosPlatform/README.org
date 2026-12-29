@@ -108,7 +108,12 @@ the CBM tree of its own Platform-BPO instead.
 
 ** What Is Planted Here
 
-Leaves are at =sys/cbm/<realm>/<capabilityType>/<capabilityName>/=.
+Leaves are at =sys/cbm/<realm>[/<subRealm>...]/<machinery>/<capabilityName>/= (machinery: =induct= has no
+units, =sysd= runs units, =hereWeb=, =hereMail=, =rpyc=).
+
+- =platform/= --- capabilities decided per platform: =virt/sysd/dockerProc= (Docker and Podman) and
+  =virt/sysd/kvm= (kvm and libvirt), each qualified on the detected PlatformModel
+  (=platform/README.org=).
 
 - =collective/= --- the planted realm: =hereWeb/= (HTTP through =.internal=), =induct/= (not a
   service), =hereMail/= and =rpyc/= (no leaves yet). Each branch has a =ftoBranchProc.spcs= whose

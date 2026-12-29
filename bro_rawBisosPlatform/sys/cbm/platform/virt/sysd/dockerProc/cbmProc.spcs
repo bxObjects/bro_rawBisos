@@ -1,0 +1,38 @@
+#!/usr/bin/env python
+
+""" #+begin_org
+* cbmProc.spcs --- dockerProc as a platform-realm virt capability
+*
+* Planted location: sys/cbm/platform/virt/sysd/dockerProc/cbmProc.spcs
+* Realm:            platform
+* SubRealm:         virt       (the platform becomes an enclosure of other platforms)
+* Machinery:        sysd       (pkgd units: containerd, docker.socket, docker)
+* CapabilityName:   dockerProc (bisos.dockerProc: Docker and Podman, which coexist)
+*
+* CBM sits on top of CBS --- it does NOT duplicate CBS content.
+* This file is a *pointer* to the CBS executable. cbm_* verbs
+* subprocess-invoke that executable at dispatch time.
+*
+* The CBS qualifies on the detected PlatformModel: pure, host.*, guest.* --- never in a container,
+* where cbs_materialize reports CapabilityDisqualified before anything is installed.
+*
+* No cbmBootstrap-sbom.pcs yet: bisos.dockerProc on PyPI predates dockerProc-cbs.pcs, which is named
+* by its absolute path until a release carries it; then a bootstrap with pp("bisos.dockerProc") and a
+* basename cbsSpec.
+*
+* cbsSpec resolution:
+*   - "/some/path" or path with '/'  -> use as-is (absolute lock)
+*   - bare basename                  -> shutil.which() against PATH
+#+end_org """
+
+# --- atexit hook: register cbmProc-seed.cs as this file's seed ---
+from bisos.capability import cbmProc_seed  # noqa: F401  _atExit_
+
+# --- declare which capability this leaf represents + point to CBS ---
+from bisos.capability import cbmProc_seedInfo
+
+cbmProc_seedInfo.setup(
+    capabilityName="dockerProc",
+    cbsSpec="/bisos/git/bxRepos/bisos-pip/dockerProc/py3/bin/dockerProc-cbs.pcs",
+    verifySpec="/bisos/git/bxRepos/bisos-pip/dockerProc/py3/bin/dockerProc-assemble.cs -i fullVerify",
+)

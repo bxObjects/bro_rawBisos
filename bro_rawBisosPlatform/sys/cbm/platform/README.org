@@ -1,0 +1,25 @@
+#+title: sys/cbm/platform --- The Platform Realm
+
+Capabilities decided per platform, not prescribed for the whole collective: whether this platform is to
+host containers or guests is the platform's own choice. On a Sited-Platform the same leaves go in its
+Platform-BPO's tree.
+
+The tree below a realm is =<realm>[/<subRealm>...]/<machinery>/<capabilityName>/=: sub-realms group
+capabilities within the realm; the machinery is what is in use --- =induct= (no units), =sysd= (units
+run; pkgd ones, whose files come with the packages, are enabled, never written), =hereWeb=, =hereMail=,
+=rpyc=. The leaf's Materializer is =bro_rawBisosPlatform:platform/<subRealm>/<machinery>=.
+
+* virt --- what makes the platform an enclosure of other platforms
+
+Each CBS qualifies on the detected PlatformModel (bisos.platform =platformBxo.cs -i platformModel=) and
+reports CapabilityDisqualified, before installing anything, where it does not apply.
+
+| Leaf                  | Gate      | PlatformModels           | What                                  |
+|-----------------------+-----------+--------------------------+---------------------------------------|
+| virt/sysd/dockerProc  | available | pure, host.*, guest.*    | Docker and Podman (bisos.dockerProc)  |
+| virt/sysd/kvm         | available | pure, host.kvm           | kvm and libvirt (bisos.kvm)           |
+
+Walk: =./ftoBranchProc.spcs -i fto_treeList= here; =sysCbmManage.cs= does not walk this realm yet.
+
+Terms: the modelAndTerminology panel, CBM-Tree, PlatformModel, CapabilityQualifier. Catalog:
+=/bisos/git/bxRepos/bxGenesis/start/rawBisosCBMs/README.org=.
