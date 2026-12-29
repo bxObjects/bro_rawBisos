@@ -25,6 +25,23 @@ Note to a fresh Claude: this file is intentionally sparse at project start.
 Fill in the sections below when asked to update, following the structure provided.
 
 * Current State
+- 2026-12-29 (from a bisos-pip/av session, for bisos-pip/cmdb AI-WorkPlan.org 3.2): branch files for
+  =site/= (=rpyc=, then =hereWeb=), =site/rpyc/=, =site/hereWeb/= and =collective/rpyc/= (facterPerf,
+  siteRegistrars), so that bisos.capability's =sysCbmManage.cs= walks them, and =platform/=, after
+  =pals=. The four =platform/= branch files gain =leavesOrdered = []=, as =collective/induct= has:
+  without it each leaf was visited twice (once as a branch). bro_rawBisosPlatform is the tree of
+  regression testing (Mohsen): everything is to be tested here; the gate is the system's control.
+  Gates then set (Mohsen): =enabled= for dockerProc, kvm, av, facterPerf and both siteRegistrars;
+  =available= stay pltfrmDevelBecome (by design) and containerImages (the walk runs as =bystar=, it
+  builds as =bisos=; to revisit); netbox waited for postgres, then was enabled (next bullet).
+- 2026-12-29 (from a bisos-pip/av session, for bisos-pip/postgres AI-WorkPlan.org 1.4): the machinery
+  =collective/sysd/= (=ftoBranchProc.spcs=) with the leaf =postgres/= (=postgres-cbs.pcs= by basename,
+  =cbmBootstrap-sbom.pcs= =pp("bisos.postgres")=, =verifySpec= =postgresAdmin.cs -i verify=; gate =enabled=),
+  walked before =collective/hereWeb=: the server of airflow and of netbox, whose gate is now =enabled=.
+- 2026-12-29 (from a bisos-pip/av session, for bisos-pip/dockerProc AI-WorkPlan.org 12.3): the machinery
+  =platform/virt/induct/= (=ftoBranchProc.spcs=; walked after =virt/sysd=) with the leaf =containerImages/=
+  (bisos.dockerProc's =containerImages-cbs.pcs=: bro_dockerfiles' images, built as =bisos=; absolute =cbsSpec=;
+  gate =available=) and =kvmImages/= (a README placeholder, no =cbmProc.spcs=). Disqualified here.
 - 2026-12-29 (from a bisos-pip/av session, for bisos-pip/kvm AI-WorkPlan.org 2.1): the leaf
   =platform/virt/sysd/kvm/= (bisos.kvm; =pure= and =host.kvm= only; absolute =cbsSpec=, no bootstrap: not on
   PyPI; gate =available=), after =dockerProc= in =platform/virt/sysd='s =branchesOrdered=. Disqualified here.
@@ -49,7 +66,7 @@ Fill in the sections below when asked to update, following the structure provide
   first =rpyc= leaf, =collective/rpyc/facterPerf/= (=cbmProc.spcs= with an absolute =cbsSpec= to facter's
   =facter-cbs.pcs=, =verifySpec= =facter-assemble.cs -i verify=; gate =available=; its blank README
   removed). =sys/cbm/facter-cbs-is-np-sysd.cs=, a link to facter's CBS under its old name, removed: the
-  leaf replaces it. =rpyc/= is not walked yet (facter 2.6).
+  leaf replaces it. =rpyc/= is not walked yet (facter 2.6; walked since 2026-12-29).
 - 2026-11-26 (from a bisos-pip/b session): the 19 leaves of
   =bro_rawBisosPlatform/sys/cbm/collective/= declare what bisos.capability's =cbm_verify= checks
   (=verifyUnits=, =verifySpec=; gatsbyBxSidebar =hereName="starterSidebar"=), and the PALS example

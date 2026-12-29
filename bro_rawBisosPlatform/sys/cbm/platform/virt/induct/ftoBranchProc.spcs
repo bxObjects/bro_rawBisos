@@ -1,0 +1,36 @@
+#!/usr/bin/env python
+
+""" #+begin_org
+* ftoBranchProc.spcs at sys/cbm/platform/virt/induct/
+*
+* Walker branch for the induct machinery of platform/virt: capabilities with no units --- what is built on a
+* platform once virt/sysd has made it an enclosure (base images of containers; of kvm guests, later).
+* Detects capability leaves (directories containing cbmProc.spcs) via
+* bisos.capability.cbmProc_seedInfo.leafProcessorNames(), and exposes the cbm_* walk-example menu via
+* walkExamples(). Leaves at control=available are skipped by their own gate.
+*
+* Walk usages:
+*   ./ftoBranchProc.spcs                             --- bare menu
+*   ./ftoBranchProc.spcs -i fto_treeList             --- inventory
+*   ./ftoBranchProc.spcs -i fto_forwardToLeaves --cmndName=cbm_status
+*   ./ftoBranchProc.spcs -i fto_forwardToLeaves --cmndName=cbm_materialize
+#+end_org """
+
+from bisos.fileObj import ftoBranch_seed         # noqa: F401  _atExit_
+from bisos.fileObj import ftoBranch_seedInfo
+from bisos.capability import cbmProc_seedInfo
+
+branchesOrdered = [
+    "containerImages",     # bro_dockerfiles' images, built by bisos; needs virt/sysd/dockerProc
+    # "kvmImages",         # placeholder (no cbmProc.spcs yet): vagrant and packer base boxes
+]
+
+leavesOrdered = [
+]
+
+ftoBranch_seedInfo.setup(
+    leafProcessors=cbmProc_seedInfo.leafProcessorNames(),
+    leafExamples=cbmProc_seedInfo.walkExamples(),
+    branchesOrdered=branchesOrdered,
+    leavesOrdered=leavesOrdered,
+)

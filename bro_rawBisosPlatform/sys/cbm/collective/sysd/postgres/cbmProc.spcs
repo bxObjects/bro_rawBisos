@@ -1,0 +1,37 @@
+#!/usr/bin/env python
+
+""" #+begin_org
+* cbmProc.spcs --- postgres as a collective sysd capability
+*
+* Planted location: sys/cbm/collective/sysd/postgres/cbmProc.spcs
+* Realm:            collective
+* Machinery:        sysd       (pkgd unit: Debian's postgresql.service)
+* CapabilityName:   postgres   (bisos.postgres: the PostgreSQL server, BISOS's one database)
+*
+* CBM sits on top of CBS --- it does NOT duplicate CBS content.
+* This file is a *pointer* to the CBS executable. cbm_* verbs
+* subprocess-invoke that executable at dispatch time.
+*
+* Its tenants --- collective/hereWeb/airflow and site/hereWeb/netbox --- add only their role and
+* database, and need this server first: collective/sysd is walked before collective/hereWeb.
+*
+* bisos.postgres is on PyPI with postgres-cbs.pcs: cbmBootstrap-sbom.pcs installs it, and the CBS
+* is named by basename.
+*
+* cbsSpec resolution:
+*   - "/some/path" or path with '/'  -> use as-is (absolute lock)
+*   - bare basename                  -> shutil.which() against PATH
+#+end_org """
+
+# --- atexit hook: register cbmProc-seed.cs as this file's seed ---
+from bisos.capability import cbmProc_seed  # noqa: F401  _atExit_
+
+# --- declare which capability this leaf represents + point to CBS ---
+from bisos.capability import cbmProc_seedInfo
+
+cbmProc_seedInfo.setup(
+    capabilityName="postgres",
+    cbsSpec="postgres-cbs.pcs",
+    verifyUnits=["postgresql"],
+    verifySpec="postgresAdmin.cs -i verify",
+)

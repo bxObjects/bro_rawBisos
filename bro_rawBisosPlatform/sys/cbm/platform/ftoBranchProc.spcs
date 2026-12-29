@@ -24,8 +24,12 @@ branchesOrdered = [
     "virt",                # what makes this platform an enclosure of others
 ]
 
+leavesOrdered = [
+]
+
 ftoBranch_seedInfo.setup(
     leafProcessors=cbmProc_seedInfo.leafProcessorNames(),
     leafExamples=cbmProc_seedInfo.walkExamples(),
     branchesOrdered=branchesOrdered,
+    leavesOrdered=leavesOrdered,
 )

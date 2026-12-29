@@ -21,11 +21,16 @@ from bisos.fileObj import ftoBranch_seedInfo
 from bisos.capability import cbmProc_seedInfo
 
 branchesOrdered = [
-    "sysd",
+    "sysd",                # first: the engines and libvirt
+    "induct",              # then what is built with them (base images)
+]
+
+leavesOrdered = [
 ]
 
 ftoBranch_seedInfo.setup(
     leafProcessors=cbmProc_seedInfo.leafProcessorNames(),
     leafExamples=cbmProc_seedInfo.walkExamples(),
     branchesOrdered=branchesOrdered,
+    leavesOrdered=leavesOrdered,
 )

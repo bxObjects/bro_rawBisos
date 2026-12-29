@@ -1,0 +1,37 @@
+#!/usr/bin/env python
+
+""" #+begin_org
+* ftoBranchProc.spcs at sys/cbm/collective/sysd/
+*
+* Walker branch for the sysd machinery of the collective realm: services every machine runs, that are
+* not web services of their own (pkgd units: their files come with the packages; the CBS enables and
+* starts them). Walked by sysCbmManage.cs after collective/induct and before collective/hereWeb, whose
+* leaves (airflow) and site/hereWeb's (netbox) are its tenants.
+* Detects capability leaves (directories containing cbmProc.spcs) via
+* bisos.capability.cbmProc_seedInfo.leafProcessorNames(), and exposes the cbm_* walk-example menu via
+* walkExamples(). Leaves at control=available are skipped by their own gate.
+*
+* Walk usages:
+*   ./ftoBranchProc.spcs                             --- bare menu
+*   ./ftoBranchProc.spcs -i fto_treeList             --- inventory
+*   ./ftoBranchProc.spcs -i fto_forwardToLeaves --cmndName=cbm_status
+*   ./ftoBranchProc.spcs -i fto_forwardToLeaves --cmndName=cbm_materialize
+#+end_org """
+
+from bisos.fileObj import ftoBranch_seed         # noqa: F401  _atExit_
+from bisos.fileObj import ftoBranch_seedInfo
+from bisos.capability import cbmProc_seedInfo
+
+branchesOrdered = [
+    "postgres",            # bisos.postgres: the server of airflow and netbox
+]
+
+leavesOrdered = [
+]
+
+ftoBranch_seedInfo.setup(
+    leafProcessors=cbmProc_seedInfo.leafProcessorNames(),
+    leafExamples=cbmProc_seedInfo.walkExamples(),
+    branchesOrdered=branchesOrdered,
+    leavesOrdered=leavesOrdered,
+)

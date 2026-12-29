@@ -14,7 +14,7 @@
 *
 * No cbmBootstrap-sbom.pcs yet: bisos.netbox is not on PyPI. The clone comes from the platform (bsip4's
 * bxRepos-gitist.pcs), installed with py3/pypiProc.sh; then a bootstrap with pp("bisos.netbox") and a
-* basename cbsSpec. Needs bisos.postgres's server (collective/hereWeb's postgres, or postgres-cbs.pcs).
+* basename cbsSpec. Needs bisos.postgres's server: collective/sysd/postgres, walked first.
 *
 * cbsSpec resolution:
 *   - "/some/path" or path with '/'  -> use as-is (absolute lock)
