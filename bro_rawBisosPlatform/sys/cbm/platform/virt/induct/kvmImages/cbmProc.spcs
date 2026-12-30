@@ -1,0 +1,44 @@
+#!/usr/bin/env python
+
+""" #+begin_org
+* cbmProc.spcs --- kvmImages as a platform-realm virt capability
+*
+* Planted location: sys/cbm/platform/virt/induct/kvmImages/cbmProc.spcs
+* Realm:            platform
+* SubRealm:         virt            (the platform becomes an enclosure of other platforms)
+* Machinery:        induct          (no units: base boxes are built)
+* CapabilityName:   kvmImages       (bisos.vagrantBaseBoxes: Vagrant base boxes of
+*                                    bro_vagrantDebianBaseBoxes)
+*
+* CBM sits on top of CBS --- it does NOT duplicate CBS content.
+* This file is a *pointer* to the CBS executable. cbm_* verbs
+* subprocess-invoke that executable at dispatch time.
+*
+* Needs virt/sysd/kvm materialized first (the walk's order: virt/sysd before virt/induct).
+* Materialize as the builder, bystar: Vagrant keeps its boxes in each user's ~/.vagrant.d, and
+* guests are brought up by bystar. The CBS qualifies on the PlatformModels of kvm: pure and
+* host.kvm --- a box, never a guest nor a container. The assemble clones bro_vagrantDebianBaseBoxes
+* when it is missing, then builds the UEFI netinst/us box (bx/debian-13.trixie-amd64/netinst/us)
+* under /bisos/var/vagrant/builds and adds it.
+*
+* cbmBootstrap-sbom.pcs installs bisos.vagrantBaseBoxes, so the CBS and its assemble are named by
+* basename. bisos.vagrantBaseBoxes 0.23 on PyPI predates kvmImages-cbs.pcs: until a release carries
+* it, the cbsSpec resolves only where the package is installed from its clone. The gate is
+* available meanwhile.
+*
+* cbsSpec resolution:
+*   - "/some/path" or path with '/'  -> use as-is (absolute lock)
+*   - bare basename                  -> shutil.which() against PATH
+#+end_org """
+
+# --- atexit hook: register cbmProc-seed.cs as this file's seed ---
+from bisos.capability import cbmProc_seed  # noqa: F401  _atExit_
+
+# --- declare which capability this leaf represents + point to CBS ---
+from bisos.capability import cbmProc_seedInfo
+
+cbmProc_seedInfo.setup(
+    capabilityName="kvmImages",
+    cbsSpec="kvmImages-cbs.pcs",
+    verifySpec="kvmImages-assemble.cs -i fullVerify",
+)

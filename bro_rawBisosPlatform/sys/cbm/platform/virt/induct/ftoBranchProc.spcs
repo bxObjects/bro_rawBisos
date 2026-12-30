@@ -22,7 +22,7 @@ from bisos.capability import cbmProc_seedInfo
 
 branchesOrdered = [
     "containerImages",     # bro_dockerfiles' images, built by bisos; needs virt/sysd/dockerProc
-    # "kvmImages",         # placeholder (no cbmProc.spcs yet): vagrant and packer base boxes
+    "kvmImages",           # Vagrant base boxes, built by bystar; needs virt/sysd/kvm
 ]
 
 leavesOrdered = [

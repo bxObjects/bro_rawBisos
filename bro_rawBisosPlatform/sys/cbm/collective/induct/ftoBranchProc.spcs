@@ -6,8 +6,8 @@
 * Walker branch for the induct capabilities (non-service software induction) of the collective realm.
 * Detects capability leaves (directories containing cbmProc.spcs) via
 * bisos.capability.cbmProc_seedInfo.leafProcessorNames(), and exposes the cbm_* walk-example menu via
-* walkExamples(). sysCbmManage.cs -i fullyMaterialize walks it after collective/hereWeb and pals
-* (capability AI-WorkPlan.org 4.7). Leaves at control=available are skipped by their own gate.
+* walkExamples(). Its place in the walk is in sys/cbm/cbmWalkOrder.spcs (first: before the web, whose
+* LaTeX pages need lcnt's HeVeA). Leaves at control=available are skipped by their own gate.
 *
 * Walk usages:
 *   ./ftoBranchProc.spcs                             --- bare menu

@@ -1,0 +1,7 @@
+#+title: house/induct/kodi --- placeholder
+
+Kodi, the media center, for the house. Not a leaf yet: no =cbmProc.spcs=, so walks pass it by.
+
+=house/= is for the household's own capabilities: an entertainment center (this one), security
+cameras, the control of electrical outlets, and the like. It is not a ByStar Realm; its presence
+here signals that CBMs reach beyond servers and desktops, to whatever a BISOS platform runs.

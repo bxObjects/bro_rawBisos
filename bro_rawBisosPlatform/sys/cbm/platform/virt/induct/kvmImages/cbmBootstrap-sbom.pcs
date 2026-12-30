@@ -1,0 +1,26 @@
+#!/usr/bin/env python
+
+""" #+begin_org
+* cbmBootstrap-sbom.pcs --- what the kvmImages capability needs before its CBS can run
+*
+* Run by cbmProc.spcs: -i cbm_bootstrap, and first by cbm_materialize, cbm_reMaterialize and
+* cbm_sbom (bisos.capability). By hand: ./cbmBootstrap-sbom.pcs -i sbom_fullUpdate
+*
+* bisos.vagrantBaseBoxes carries kvmImages-cbs.pcs, vagrantBaseBoxes-sbom.pcs and kvmImages-assemble.cs;
+* installed, they are on PATH, so cbmProc.spcs names its CBS by basename.
+*
+* Phase 1 (bxGenesis/base 3.1.2): pip packages only, into the bisos3 venv. The git clones are
+* the platform's; bro_vagrantDebianBaseBoxes is cloned by the assemble, where it is needed.
+#+end_org """
+
+from bisos.sbom import pkgsSeed  # pkgsSeed.plantWithWhich("seedSbom.cs")
+pp = pkgsSeed.pipPkg
+
+pipPkgsList = [
+    pp("bisos.vagrantBaseBoxes"),
+]
+
+pkgsSeed.setup(
+    pipPkgsList=pipPkgsList,
+    virtenv="/bisos/venv/py3/bisos3",
+)

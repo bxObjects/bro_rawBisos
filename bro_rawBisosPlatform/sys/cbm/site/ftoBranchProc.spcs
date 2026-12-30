@@ -4,7 +4,8 @@
 * ftoBranchProc.spcs at sys/cbm/site/
 *
 * Walker branch for the site realm in this platform's own tree: what this platform performs for its site.
-* Walked by sysCbmManage.cs after pals and before collective/rpyc, whose invokers need the site's performers.
+* Not walked as a whole: sys/cbm/cbmWalkOrder.spcs places its branches one by one (site/rpyc before
+* collective/rpyc, whose invokers need the site's performers; site/hereWeb after both).
 * Detects capability leaves (directories containing cbmProc.spcs) via
 * bisos.capability.cbmProc_seedInfo.leafProcessorNames(), and exposes the cbm_* walk-example menu via
 * walkExamples(). Leaves at control=available are skipped by their own gate.
@@ -23,6 +24,7 @@ from bisos.capability import cbmProc_seedInfo
 branchesOrdered = [
     "rpyc",               # first: the site's performers (siteRegistrarsPerf)
     "hereWeb",            # then its web services (netbox)
+    "induct",             # then what needs them running (cmdb: the sync into NetBox)
 ]
 
 leavesOrdered = [

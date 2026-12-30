@@ -5,8 +5,8 @@
 *
 * Walker branch for the sysd machinery of the collective realm: services every machine runs, that are
 * not web services of their own (pkgd units: their files come with the packages; the CBS enables and
-* starts them). Walked by sysCbmManage.cs after collective/induct and before collective/hereWeb, whose
-* leaves (airflow) and site/hereWeb's (netbox) are its tenants.
+* starts them). Placed by sys/cbm/cbmWalkOrder.spcs after collective/induct and before
+* collective/hereWeb, whose leaves (airflow) and site/hereWeb's (netbox) are its tenants.
 * Detects capability leaves (directories containing cbmProc.spcs) via
 * bisos.capability.cbmProc_seedInfo.leafProcessorNames(), and exposes the cbm_* walk-example menu via
 * walkExamples(). Leaves at control=available are skipped by their own gate.

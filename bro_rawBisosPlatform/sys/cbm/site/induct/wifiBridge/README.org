@@ -1,0 +1,3 @@
+#+title: site/induct/wifiBridge --- placeholder
+
+A Wi-Fi bridge into the site's network. Not a leaf yet: no =cbmProc.spcs=, so walks pass it by.

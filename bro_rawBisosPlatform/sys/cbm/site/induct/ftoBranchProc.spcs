@@ -1,0 +1,36 @@
+#!/usr/bin/env python
+
+""" #+begin_org
+* ftoBranchProc.spcs at sys/cbm/site/induct/
+*
+* Walker branch for the induct capabilities (no units) of the site realm: what this platform does for
+* its site once a run of its services is up (cmdb: the site's record into NetBox).
+* Detects capability leaves (directories containing cbmProc.spcs) via
+* bisos.capability.cbmProc_seedInfo.leafProcessorNames(), and exposes the cbm_* walk-example menu via
+* walkExamples(). Its place in the walk is in sys/cbm/cbmWalkOrder.spcs (last of the site: after
+* site/rpyc, collective/rpyc and site/hereWeb). Leaves at control=available are skipped by their own gate.
+*
+* Walk usages:
+*   ./ftoBranchProc.spcs                             --- bare menu
+*   ./ftoBranchProc.spcs -i fto_treeList             --- inventory
+*   ./ftoBranchProc.spcs -i fto_forwardToLeaves --cmndName=cbm_status
+*   ./ftoBranchProc.spcs -i fto_forwardToLeaves --cmndName=cbm_materialize
+#+end_org """
+
+from bisos.fileObj import ftoBranch_seed         # noqa: F401  _atExit_
+from bisos.fileObj import ftoBranch_seedInfo
+from bisos.capability import cbmProc_seedInfo
+
+branchesOrdered = [
+    "cmdb",               # the CMDB sync into NetBox
+]
+
+leavesOrdered = [
+]
+
+ftoBranch_seedInfo.setup(
+    leafProcessors=cbmProc_seedInfo.leafProcessorNames(),
+    leafExamples=cbmProc_seedInfo.walkExamples(),
+    branchesOrdered=branchesOrdered,
+    leavesOrdered=leavesOrdered,
+)

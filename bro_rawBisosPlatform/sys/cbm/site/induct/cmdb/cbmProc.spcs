@@ -1,0 +1,34 @@
+#!/usr/bin/env python
+
+""" #+begin_org
+* cbmProc.spcs --- cmdb as a site-realm induct capability: the site's record projected into NetBox
+*
+* Planted location: sys/cbm/site/induct/cmdb/cbmProc.spcs
+* Realm:            site       (one CMDB per site)
+* CapabilityType:   induct     (no units: the sync runs at materialization)
+* CapabilityName:   cmdb
+*
+* CBM sits on top of CBS --- it does NOT duplicate CBS content.
+* This file is a *pointer* to the CBS executable. cbm_* verbs
+* subprocess-invoke that executable at dispatch time.
+*
+* The sync collects from the site's registrar (site/rpyc/siteRegistrarsPerf) and facter
+* (collective/rpyc/facterPerf) by rpyc, and writes into NetBox (site/hereWeb/netbox) as the cmdb user,
+* whose token netbox's materialize makes. All three must be running: sys/cbm/cbmWalkOrder.spcs places
+* this leaf after them (bisos-pip/cmdb AI-WorkPlan.org 2.3, bisos-pip/capability 7.1).
+*
+* cbmBootstrap-sbom.pcs installs bisos.cmdb, which carries cmdb-cbs.pcs and its assemble (0.15 and
+* later), so they are named by basename.
+#+end_org """
+
+# --- atexit hook: register cbmProc-seed.cs as this file's seed ---
+from bisos.capability import cbmProc_seed  # noqa: F401  _atExit_
+
+# --- declare which capability this leaf represents + point to CBS ---
+from bisos.capability import cbmProc_seedInfo
+
+cbmProc_seedInfo.setup(
+    capabilityName="cmdb",
+    cbsSpec="cmdb-cbs.pcs",
+    verifySpec="cmdb-assemble.cs -i verify",
+)

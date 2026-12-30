@@ -25,6 +25,21 @@ Note to a fresh Claude: this file is intentionally sparse at project start.
 Fill in the sections below when asked to update, following the structure provided.
 
 * Current State
+- 2026-12-30, last (from a bisos-pip/av session; bisos-pip/vagrantBaseBoxes AI-WorkPlan.org 2.1): the
+  kvmImages placeholder is a leaf, =platform/virt/induct/kvmImages/= (gate =available=; bootstrap
+  =pp("bisos.vagrantBaseBoxes")=, basename =cbsSpec=: needs the release after 0.23), in =virt/induct='s
+  =branchesOrdered= after containerImages. It builds the Debian 13 UEFI base box of kvm guests as bystar,
+  on a box only (pure, host.kvm).
+- 2026-12-30, later (from a bisos-pip/av session; bisos-pip/capability AI-WorkPlan.org 7.1): the walk order is
+  stated at the top of the platform tree, =bro_rawBisosPlatform/sys/cbm/cbmWalkOrder.spcs= (Mohsen): the tree
+  is for customization domains, the order for run-time dependencies, with repeats. Its =site/induct/cmdb=
+  entry is the new leaf =site/induct/cmdb/= (enabled; the CMDB sync into NetBox, bisos-pip/cmdb 2.3; needs
+  bisos.cmdb 0.15), with the branch =site/induct/=. The branch comments point to the order;
+  =web/astro/content/bin/platformCapabilities.py= orders platform.internal by it. Needs the capability
+  release that carries 7.1; this repo goes first (its order is read only by that release).
+  Then seven placeholders, a README only (Mohsen): =site/vm/gitlab=, =site/sysd/dhcpCap=, =site/sysd/dnsCap=,
+  =site/induct/route=, =site/induct/wifiBridge=, =collective/hereMail/induct/marmee=, =house/induct/kodi=; no
+  walk reaches them (listed in bxGenesis/start =rawBisosCBMs/README.org=, "Declared, Not Yet Specified").
 - 2026-12-30 (from a bisos-pip/av session; bisos-pip/facter 2.9, bisos-pip/siteRegistrars 2.2): rpyc Perf and Inv
   are two capabilities, each with its own CBS and leaf (Mohsen). =site/rpyc/siteRegistrars/= is now
   =site/rpyc/siteRegistrarsPerf/=, =collective/rpyc/siteRegistrars/= is =collective/rpyc/siteRegistrarsInv/=, and

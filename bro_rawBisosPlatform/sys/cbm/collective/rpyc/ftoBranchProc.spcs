@@ -4,7 +4,8 @@
 * ftoBranchProc.spcs at sys/cbm/collective/rpyc/
 *
 * Walker branch for the rpyc machinery of the collective realm: performers and invokers on every
-* machine. Walked by sysCbmManage.cs after site/, so that the site's performers come first.
+* machine. Its place in the walk is in sys/cbm/cbmWalkOrder.spcs: after site/rpyc, so that the site's
+* performers come first.
 * Detects capability leaves (directories containing cbmProc.spcs) via
 * bisos.capability.cbmProc_seedInfo.leafProcessorNames(), and exposes the cbm_* walk-example menu via
 * walkExamples(). Leaves at control=available are skipped by their own gate.

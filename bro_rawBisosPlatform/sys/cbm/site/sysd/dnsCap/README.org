@@ -1,0 +1,6 @@
+#+title: site/sysd/dnsCap --- placeholder
+
+The site's DNS service. Not a leaf yet: no =cbmProc.spcs=, so walks pass it by.
+
+The BISOS package exists: bisos.dnsCap (=/bisos/git/bxRepos/bisos-pip/dnsCap=). The leaf comes
+with a CBS there.

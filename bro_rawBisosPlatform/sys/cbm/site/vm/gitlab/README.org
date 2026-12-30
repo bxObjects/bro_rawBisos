@@ -1,0 +1,6 @@
+#+title: site/vm/gitlab --- placeholder
+
+GitLab for the site, in a dedicated VM. Not a leaf yet: no =cbmProc.spcs=, so walks pass it by.
+
+The BISOS package exists: bisos.gitlab (=/bisos/git/bxRepos/bisos-pip/gitlab=), base code for GitLab CE
+in a dedicated VM. The leaf comes with a CBS there.

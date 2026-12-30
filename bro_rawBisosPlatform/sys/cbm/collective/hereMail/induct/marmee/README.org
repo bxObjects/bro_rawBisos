@@ -1,0 +1,7 @@
+#+title: collective/hereMail/induct/marmee --- placeholder
+
+MARMEE (Multi-Account Resident Mail Exchanger Environment): mail sending and host-resident
+mailboxes. Not a leaf yet: no =cbmProc.spcs=, so walks pass it by.
+
+The BISOS package exists: bisos.marmee (=/bisos/git/bxRepos/bisos-pip/marmee=). The leaf comes
+with a CBS there.

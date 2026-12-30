@@ -7,7 +7,8 @@ that has a cbmProc.spcs, it records the gate (cbmProc.control), the last line of
 under /bisos/var/cbm/, not in the leaf), the CBS the leaf points at, the .internal name, IP and port from
 bisos.banna, and the HTTP status of http://<name>.internal/ as probed now. cbmProc.spcs is parsed as text,
 not executed. A leaf's group is the path above it (e.g. platform/virt/sysd). The order is the walk's:
-the walk roots of sysCbmManage.cs, then branchesOrdered of each ftoBranchProc.spcs, then by name.
+the first entry of sys/cbm/cbmWalkOrder.spcs that reaches the leaf (also parsed as text), then
+branchesOrdered of each ftoBranchProc.spcs below that entry, then by name.
 Each leaf also gets its verdict from the latest fullyVerify report (bisos.capability,
 /bisos/var/cbm/verify/latest/report.json), when there is one: ok, fail, skip, disqualified (its CBS
 does not qualify on this platform, so it installs nothing), unchecked or notRun.
@@ -31,7 +32,11 @@ import urllib.request
 
 from bisos.banna import tcpPorts
 from bisos.capability import cbmProc_seedInfo
-from bisos.capability import sysCbmManage_csu
+try:
+    from bisos.capability import cbmWalkOrder_seedInfo
+except ImportError:                 # a bisos.capability from before the walk order (0.34 and earlier)
+    cbmWalkOrder_seedInfo = None
+    from bisos.capability import sysCbmManage_csu
 
 thisDir = pathlib.Path(__file__).resolve().parent
 defaultOut = thisDir.parent / "data" / "capabilities.json"   # content/data/, read by site/ as @content
@@ -117,12 +122,22 @@ def _leaves(cbmBase: pathlib.Path) -> list[pathlib.Path]:
     return found
 
 
-def _walkKey(cbmBase: pathlib.Path, leaf: pathlib.Path) -> tuple:
-    """The leaf's place in a full materialization: its walk root (sysCbmManage_csu.verifyWalkRoots), then
-    its place in each branch's branchesOrdered below that root, then by name."""
-    roots = [pathlib.Path(r) for r, _ in sysCbmManage_csu.verifyWalkRoots]
+def _walkRoots(cbmBase: pathlib.Path) -> list[pathlib.Path]:
+    """The entries of the walk order (sys/cbm/cbmWalkOrder.spcs), in order; before it, sysCbmManage's roots."""
+    if cbmWalkOrder_seedInfo is None:
+        return [pathlib.Path(r) for r, _ in sysCbmManage_csu.verifyWalkRoots]
+    try:
+        walkOrder, afterVerify = cbmWalkOrder_seedInfo.orderRead(cbmBase / cbmWalkOrder_seedInfo.WALK_ORDER_FILENAME)
+    except OSError:
+        return []
+    return [cbmBase / e.path for e in walkOrder + afterVerify]
+
+
+def _walkKey(roots: list[pathlib.Path], cbmBase: pathlib.Path, leaf: pathlib.Path) -> tuple:
+    """The leaf's place in a full materialization: the first walk-order entry that reaches it, then its
+    place in each branch's branchesOrdered below that entry, then by name."""
     under = [i for i, r in enumerate(roots) if leaf == r or r in leaf.parents]
-    rootIx = max(under, key=lambda i: len(roots[i].parts)) if under else len(roots)
+    rootIx = under[0] if under else len(roots)
     start = roots[rootIx] if under else cbmBase
     key: list = [rootIx]
     branch = start
@@ -136,6 +151,7 @@ def _walkKey(cbmBase: pathlib.Path, leaf: pathlib.Path) -> tuple:
 def capabilities(cbmBase: pathlib.Path, probe: bool = True, verifyBy: dict | None = None) -> list[dict]:
     ports = tcpPorts.tcpPortsAssignedList.tcpPortsList
     hereNames = {name: (ip, portNu) for ip, name, portNu in tcpPorts.hereEntries()}
+    roots = _walkRoots(cbmBase)
     result = []
     for leaf in _leaves(cbmBase):
         parts = leaf.relative_to(cbmBase).parts
@@ -180,7 +196,7 @@ def capabilities(cbmBase: pathlib.Path, probe: bool = True, verifyBy: dict | Non
             # This site is snapshotted before its own vhost exists: not probed.
             "isThisSite": name == thisSiteName,
             "httpStatus": _probe(url) if (url and probe and name != thisSiteName) else None,
-            "walkKey": _walkKey(cbmBase, leaf),
+            "walkKey": _walkKey(roots, cbmBase, leaf),
             "leaf": str(leaf),
             "slug": f"/capabilities/{group}/{name}/",
             "verify": _verifyOf((verifyBy or {}).get(str(cbmProc_seedInfo.leafRel(plantDir)))),

@@ -1,0 +1,53 @@
+#!/usr/bin/env python
+
+""" #+begin_org
+* cbmWalkOrder.spcs at sys/cbm/ --- the order in which this platform's CBMs are materialized
+*
+* The tree below reflects customization domains (realm, sub-realm, machinery: who may customize what).
+* It cannot also reflect run-time dependencies, so the order is stated here, explicitly, and branches
+* and leaves repeat as needed (bisos-pip/capability AI-WorkPlan.org 7.1). An entry is a branch, walked
+* by its own ./ftoBranchProc.spcs in its branchesOrdered, or a single leaf; each says why it is there.
+* An entry that is absent here (a realm this platform lacks, a leaf not planted yet) is skipped.
+*
+* This order is for what must be running before the next entry runs (the CMDB sync needs the site's
+* registrar, facterPerf and NetBox up). What a CBM needs installed, its sbom and bootstrap bring
+* themselves: do not rely on this order for that.
+*
+* Not walked: devel/, other/, user/.
+*
+* Usages:
+*   ./cbmWalkOrder.spcs                              --- the menu
+*   ./cbmWalkOrder.spcs -i walkOrder_list            --- the order, and what each entry is here
+*   ./cbmWalkOrder.spcs -i walkOrder_materialize     --- what sysCbmManage.cs -i fullyMaterialize runs
+*   sysCbmManage.cs -i fullyMaterialize              --- walkOrder_materialize, fullyVerify, walkOrder_afterVerify
+#+end_org """
+
+from bisos.capability import cbmWalkOrder_seed       # noqa: F401  _atExit_
+from bisos.capability import cbmWalkOrder_seedInfo
+
+entry = cbmWalkOrder_seedInfo.entry
+
+walkOrder = [
+    entry("collective/induct",  "non-service capabilities: Emacs from source and Blee, then lcnt (its HeVeA is "
+                                "used by the sites' LaTeX pages)"),
+    entry("collective/sysd",    "services that are not web services of their own: postgres, the server of "
+                                "airflow and netbox"),
+    entry("collective/hereWeb", "the web services, nginx first; platform.internal last"),
+    entry("pals",               "the PALS leaves bisos.pals plants: after hereWeb's nginx and Node"),
+    entry("site/rpyc",          "the site's performers (siteRegistrarsPerf): before their invokers"),
+    entry("collective/rpyc",    "the invokers (facterPerf, facterInv, siteRegistrarsInv)"),
+    entry("site/hereWeb",       "NetBox, the CMDB's projection: needs postgres and nginx"),
+    entry("site/induct/cmdb",   "the CMDB sync into NetBox: needs the site's registrar, facterPerf and NetBox "
+                                "running (bisos-pip/cmdb AI-WorkPlan.org 2.3)"),
+    entry("platform",           "virt: the engines, then the images built with them; nothing above needs it"),
+]
+
+afterVerify = [
+    entry("collective/hereWeb/platform", "platform.internal again: its site shows the whole walk and this run's "
+                                         "verify report"),
+]
+
+cbmWalkOrder_seedInfo.setup(
+    walkOrder=walkOrder,
+    afterVerify=afterVerify,
+)

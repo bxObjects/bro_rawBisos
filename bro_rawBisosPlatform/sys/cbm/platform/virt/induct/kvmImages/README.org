@@ -1,8 +1,0 @@
-#+title: platform/virt/induct/kvmImages --- placeholder
-
-The BISOS base images of kvm guests, built on a Host (=host.kvm=) after =virt/sysd/kvm=, as
-=containerImages= builds those of containers. Not a leaf yet: no =cbmProc.spcs=, so walks pass it by.
-
-To be decided first (bisos-pip/kvm AI-WorkPlan.org, Stage 3): vagrant and packer, where the image
-definitions live (as bro_dockerfiles holds the containers'), the builder, the image stores. Then a
-=kvmImages-cbs.pcs= in bisos.kvm and the leaf's =cbmProc.spcs= and =cbmProc.control= here.
