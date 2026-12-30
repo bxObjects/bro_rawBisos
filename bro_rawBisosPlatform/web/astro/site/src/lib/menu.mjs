@@ -1,6 +1,6 @@
 // The site's navigation, which is also the site map: the top-level entries are the tabs; an entry with
 // children is a section with a left tree --- Platform Layers (its leaves: the layers, top down) and
-// Capabilities (realm/capabilityType groups and their leaves, from the snapshot). The Site Map itself is
+// Capabilities (realm[/subRealm...]/capabilityType groups and their leaves, from the snapshot). The Site Map itself is
 // a site action in the header, not a tab. The astro-starter-bystar model.
 
 import { layersTopDown, capabilityGroups } from "./content.mjs"

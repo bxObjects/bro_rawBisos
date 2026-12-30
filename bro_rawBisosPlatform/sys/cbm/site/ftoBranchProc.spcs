@@ -21,7 +21,7 @@ from bisos.fileObj import ftoBranch_seedInfo
 from bisos.capability import cbmProc_seedInfo
 
 branchesOrdered = [
-    "rpyc",               # first: the site's performers (siteRegistrars)
+    "rpyc",               # first: the site's performers (siteRegistrarsPerf)
     "hereWeb",            # then its web services (netbox)
 ]
 

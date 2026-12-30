@@ -6,10 +6,13 @@ import { capabilitiesSnapshot as s, capabilityGroups } from "../../lib/content.m
 <Base title="Capabilities">
   <h1>Capabilities</h1>
   <p>
-    One table per <code>realm/capabilityType</code>, in the order the walk materializes them. The gate is the
-    leaf's <code>cbmProc.control</code>: <em>enabled</em> is materialized with the tree, <em>available</em> is
-    planted but not materialized automatically, <em>disabled</em> is skipped. <em>Answers</em> is what the
-    <code>.internal</code> URL returned when this snapshot was taken ({s.generatedAt}).
+    One table per <code>realm[/subRealm...]/capabilityType</code>, in the order the walk materializes them. The
+    gate is the leaf's <code>cbmProc.control</code>: <em>enabled</em> is materialized with the tree,
+    <em>available</em> is planted but not materialized automatically, <em>disabled</em> is skipped.
+    <em>Answers</em> is what the <code>.internal</code> URL returned when this snapshot was taken
+    ({s.generatedAt}). <em>Verify</em> is the leaf's verdict in the latest <code>fullyVerify</code>
+    report{s.verify && <span> ({s.verify.generatedAt})</span>}; <em>disqualified</em> means its CBS does not
+    qualify on this platform (e.g. kvm in a container), so it installs nothing, by design.
   </p>
   {[...capabilityGroups()].map(([key, members]) => (
     <section>

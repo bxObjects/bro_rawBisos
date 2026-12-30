@@ -1,0 +1,66 @@
+---
+// One page per group (the path above its leaves: realm[/subRealm...]/capabilityType, e.g.
+// platform/virt/sysd) and one per CBM leaf (its group, then its name). A rest parameter, so that a
+// group may have sub-realms.
+import Base from "../../layouts/Base.astro"
+import Answer from "../../components/Answer.astro"
+import Verdict from "../../components/Verdict.astro"
+import CapabilityTable from "../../components/CapabilityTable.astro"
+import { capabilitiesSnapshot as s, capabilities, capabilityGroups, groupKey } from "../../lib/content.mjs"
+
+export function getStaticPaths() {
+  const groups = [...capabilityGroups()].map(([key, members]) => ({
+    params: { path: key },
+    props: { key, members },
+  }))
+  const leaves = capabilities.map((c) => ({
+    params: { path: `${groupKey(c)}/${c.name}` },
+    props: { c },
+  }))
+  return [...groups, ...leaves]
+}
+
+const { key, members, c } = Astro.props
+const parts = key ? key.split("/") : []
+const leafDir = c && (c.leaf || `${s.cbmBase}/${groupKey(c)}/${c.name}`)
+const cbsName = c && c.cbsSpec.split("/").pop()
+---
+{key ? (
+<Base title={key}>
+  <h1>{key}</h1>
+  <p>
+    Realm <strong>{parts[0]}</strong>
+    {parts.length > 2 && <span>, sub-realm <strong>{parts.slice(1, -1).join("/")}</strong></span>},
+    capability type <strong>{parts[parts.length - 1]}</strong>: the leaves under
+    <code>{s.cbmBase}/{key}/</code>, in walk order.
+  </p>
+  <CapabilityTable capabilities={members} />
+</Base>
+) : (
+<Base title={c.name}>
+  <h1>{c.name}</h1>
+  <p>{c.description}</p>
+  {c.url && <p><a href={c.url} class="button">Open {c.hereName}.internal</a></p>}
+  <table class="items">
+    <tbody>
+      <tr><th>Group</th><td><a href={`/capabilities/${groupKey(c)}/`}>{groupKey(c)}</a></td></tr>
+      <tr><th>Gate</th><td>{c.gate} <span class="muted">(cbmProc.control)</span></td></tr>
+      <tr><th>Last outcome</th><td>{c.lastStatus ? <code>{c.lastStatus}</code> : <span class="muted">none yet</span>}</td></tr>
+      <tr><th>.internal</th><td>{c.url ? <a href={c.url}>{c.hereName}.internal</a> : "---"}</td></tr>
+      <tr><th>Answers</th><td><Answer c={c} /> <span class="muted">at {s.generatedAt}</span></td></tr>
+      <tr><th>Verify</th><td><Verdict c={c} />{c.verify && <span> --- {c.verify.detail} <span class="muted">at {c.verify.at}</span></span>}</td></tr>
+      <tr><th>Address</th><td>{c.hereIp ? <code>{c.hereIp}</code> : "---"}{c.portNu && <span> --- nginx proxies to <code>127.0.0.1:{c.portNu}</code></span>}</td></tr>
+      <tr><th>Package</th><td>{c.repoUrl ? <a href={c.repoUrl}>{c.package}</a> : "/bisos/asc"}</td></tr>
+      <tr><th>CBS</th><td><code class="breakAll">{c.cbsSpec}</code></td></tr>
+      <tr><th>Leaf</th><td><code class="breakAll">{leafDir}/</code></td></tr>
+    </tbody>
+  </table>
+  <h2>Operating It</h2>
+  <pre>{`cd ${leafDir}
+./cbmProc.spcs -i cbm_status         # the gate and the outcome log
+./cbmProc.spcs -i cbm_materialize    # materialize, if enabled (skipped when disqualified here)
+./cbmProc.spcs -i cbm_verify         # is it healthy? (sysCbmManage.cs -i fullyVerify: all)
+${cbsName} -i cbs_qualify   # does the CBS qualify on this platform?
+${cbsName} -i examples   # the CBS itself`}</pre>
+</Base>
+)}

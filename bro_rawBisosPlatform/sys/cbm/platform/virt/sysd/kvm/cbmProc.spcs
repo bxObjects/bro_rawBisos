@@ -15,11 +15,11 @@
 *
 * The CBS qualifies on the detected PlatformModel: pure and host.kvm --- bare metal only; in a guest or
 * a container cbs_materialize reports CapabilityDisqualified before anything is installed.
-* The groups libvirt and kvm are not set by the capability.
+* Its assemble adds the groups libvirt and kvm to the platform accounts (bisos.banna platformAccts).
 *
-* No cbmBootstrap-sbom.pcs yet: bisos.kvm is not on PyPI; kvm-cbs.pcs is named
-* by its absolute path until a release carries it; then a bootstrap with pp("bisos.kvm") and a
-* basename cbsSpec.
+* cbmBootstrap-sbom.pcs installs bisos.kvm (0.11 and later), so the CBS and its assemble are named by
+* basename. Before 2026-12-30 they were the clone's absolute paths, which failed on a fresh platform:
+* bisos.kvm was not installed (ModuleNotFoundError).
 *
 * cbsSpec resolution:
 *   - "/some/path" or path with '/'  -> use as-is (absolute lock)
@@ -34,6 +34,6 @@ from bisos.capability import cbmProc_seedInfo
 
 cbmProc_seedInfo.setup(
     capabilityName="kvm",
-    cbsSpec="/bisos/git/bxRepos/bisos-pip/kvm/py3/bin/kvm-cbs.pcs",
-    verifySpec="/bisos/git/bxRepos/bisos-pip/kvm/py3/bin/kvm-assemble.cs -i fullVerify",
+    cbsSpec="kvm-cbs.pcs",
+    verifySpec="kvm-assemble.cs -i fullVerify",
 )

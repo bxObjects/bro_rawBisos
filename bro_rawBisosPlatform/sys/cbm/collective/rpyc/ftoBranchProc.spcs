@@ -22,7 +22,8 @@ from bisos.capability import cbmProc_seedInfo
 
 branchesOrdered = [
     "facterPerf",
-    "siteRegistrars",     # the invokers of site/rpyc/siteRegistrars
+    "facterInv",              # after facterPerf: it reaches that performer
+    "siteRegistrarsInv",      # the invokers of site/rpyc/siteRegistrarsPerf
 ]
 
 leavesOrdered = [

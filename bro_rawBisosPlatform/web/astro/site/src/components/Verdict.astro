@@ -1,6 +1,7 @@
 ---
 // The leaf's verdict in the latest fullyVerify report (bisos.capability; /bisos/var/cbm/verify/latest/),
-// from evidence, not exit codes. "masked": it failed, yet its materialize exited 0.
+// from evidence, not exit codes. "masked": it failed, yet its materialize exited 0. "disqualified": its CBS
+// does not qualify on this platform (PlatformModel or Materializer), so it installs nothing, by design.
 const { c } = Astro.props
 const v = c.verify
 const cls = !v ? "muted" : v.verdict === "ok" ? "ok" : v.verdict === "fail" ? "bad" : "muted"

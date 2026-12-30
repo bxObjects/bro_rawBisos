@@ -20,7 +20,7 @@ from bisos.fileObj import ftoBranch_seedInfo
 from bisos.capability import cbmProc_seedInfo
 
 branchesOrdered = [
-    "siteRegistrars",     # the site's registrar (svcSiteRegistrars)
+    "siteRegistrarsPerf",     # the site's registrar (svcSiteRegistrars): the performer
 ]
 
 leavesOrdered = [

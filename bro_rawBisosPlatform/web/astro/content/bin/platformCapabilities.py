@@ -2,16 +2,18 @@
 
 """Snapshot this platform's CBM tree as content/data/capabilities.json, for platform.internal.
 
-Read-only. For every leaf under /bisos/platform/sys/cbm/<realm>/<capabilityType>/<name>/ that has a
-cbmProc.spcs, it records the gate (cbmProc.control), the last line of cbmProc.status, the CBS the leaf
-points at, the .internal name, IP and port from bisos.banna, and the HTTP status of http://<name>.internal/
-as probed now. cbmProc.spcs is parsed as text, not executed. The order is the walk's
-(branchesOrdered of the type's ftoBranchProc.spcs), then by name. Each leaf also gets its verdict
-from the latest fullyVerify report (bisos.capability, /bisos/var/cbm/verify/latest/report.json),
-when there is one.
+Read-only. For every leaf under /bisos/platform/sys/cbm/<realm>[/<subRealm>...]/<capabilityType>/<name>/
+that has a cbmProc.spcs, it records the gate (cbmProc.control), the last line of its cbmProc.status (kept
+under /bisos/var/cbm/, not in the leaf), the CBS the leaf points at, the .internal name, IP and port from
+bisos.banna, and the HTTP status of http://<name>.internal/ as probed now. cbmProc.spcs is parsed as text,
+not executed. A leaf's group is the path above it (e.g. platform/virt/sysd). The order is the walk's:
+the walk roots of sysCbmManage.cs, then branchesOrdered of each ftoBranchProc.spcs, then by name.
+Each leaf also gets its verdict from the latest fullyVerify report (bisos.capability,
+/bisos/var/cbm/verify/latest/report.json), when there is one: ok, fail, skip, disqualified (its CBS
+does not qualify on this platform, so it installs nothing), unchecked or notRun.
 
 The site is a snapshot: rerun this (cbm/platform-assemble.cs -i siteBuild runs every content/bin
-script) to refresh it.
+script) to refresh it. sysCbmManage.cs -i fullyMaterialize does so last, after its fullyVerify.
 
 Usage: platformCapabilities.py [--cbmBase DIR] [--out FILE] [--noProbe] [--verifyReport FILE]
 """
@@ -19,6 +21,7 @@ Usage: platformCapabilities.py [--cbmBase DIR] [--out FILE] [--noProbe] [--verif
 import argparse
 import datetime
 import json
+import os
 import pathlib
 import re
 import socket
@@ -27,6 +30,8 @@ import urllib.error
 import urllib.request
 
 from bisos.banna import tcpPorts
+from bisos.capability import cbmProc_seedInfo
+from bisos.capability import sysCbmManage_csu
 
 thisDir = pathlib.Path(__file__).resolve().parent
 defaultOut = thisDir.parent / "data" / "capabilities.json"   # content/data/, read by site/ as @content
@@ -57,8 +62,8 @@ def _setupArg(text: str, name: str) -> str:
     return m.group(1) if m else ""
 
 
-def _branchesOrdered(typeDir: pathlib.Path) -> list[str]:
-    branchProc = typeDir / "ftoBranchProc.spcs"
+def _branchesOrdered(branchDir: pathlib.Path) -> list[str]:
+    branchProc = branchDir / "ftoBranchProc.spcs"
     if not branchProc.is_file():
         return []
     m = re.search(r"^branchesOrdered\s*=\s*\[(.*?)\]", branchProc.read_text(), re.MULTILINE | re.DOTALL)
@@ -90,32 +95,63 @@ def _probe(url: str) -> int | str | None:
 
 
 def _verifyByLeaf(path: pathlib.Path) -> tuple[dict, dict | None]:
-    """The leaves of a fullyVerify report, keyed <realm>/<type>/<name>, and the report's summary."""
+    """The leaves of a fullyVerify report, keyed by leafRel (the leaf's path under bxRepos), and the report's
+    summary."""
     try:
         rep = json.loads(path.read_text())
     except (OSError, ValueError):
         return {}, None
-    byLeaf = {"/".join(pathlib.PurePath(leaf["leafRel"]).parts[-3:]): leaf for leaf in rep.get("leaves", [])}
+    byLeaf = {leaf["leafRel"]: leaf for leaf in rep.get("leaves", [])}
     summary = {k: rep.get(k) for k in ("generatedAt", "verdict", "counts", "platformProblems", "maskedFailures")}
     summary["report"] = str(path.resolve())
     return byLeaf, summary
+
+
+def _leaves(cbmBase: pathlib.Path) -> list[pathlib.Path]:
+    """Every directory under cbmBase with a cbmProc.spcs, at any depth, symlinked directories followed."""
+    found = []
+    for dirPath, dirNames, fileNames in os.walk(cbmBase, followlinks=True):
+        dirNames[:] = sorted(d for d in dirNames if not d.startswith((".", "__")))
+        if "cbmProc.spcs" in fileNames:
+            found.append(pathlib.Path(dirPath))
+    return found
+
+
+def _walkKey(cbmBase: pathlib.Path, leaf: pathlib.Path) -> tuple:
+    """The leaf's place in a full materialization: its walk root (sysCbmManage_csu.verifyWalkRoots), then
+    its place in each branch's branchesOrdered below that root, then by name."""
+    roots = [pathlib.Path(r) for r, _ in sysCbmManage_csu.verifyWalkRoots]
+    under = [i for i, r in enumerate(roots) if leaf == r or r in leaf.parents]
+    rootIx = max(under, key=lambda i: len(roots[i].parts)) if under else len(roots)
+    start = roots[rootIx] if under else cbmBase
+    key: list = [rootIx]
+    branch = start
+    for part in leaf.relative_to(start).parts:
+        order = _branchesOrdered(branch)
+        key.append((order.index(part) if part in order else len(order), part))
+        branch = branch / part
+    return tuple(key)
 
 
 def capabilities(cbmBase: pathlib.Path, probe: bool = True, verifyBy: dict | None = None) -> list[dict]:
     ports = tcpPorts.tcpPortsAssignedList.tcpPortsList
     hereNames = {name: (ip, portNu) for ip, name, portNu in tcpPorts.hereEntries()}
     result = []
-    for spcs in sorted(cbmBase.glob("*/*/*/cbmProc.spcs")):
-        leaf = spcs.parent
-        realm, capabilityType, leafName = leaf.relative_to(cbmBase).parts
-        text = spcs.read_text()
+    for leaf in _leaves(cbmBase):
+        parts = leaf.relative_to(cbmBase).parts
+        if len(parts) < 3:          # not <realm>/.../<capabilityType>/<name>
+            continue
+        realm, capabilityType, leafName = parts[0], parts[-2], parts[-1]
+        group = "/".join(parts[:-1])
+        text = (leaf / "cbmProc.spcs").read_text()
         name = _setupArg(text, "capabilityName") or leafName
         cbsSpec = _setupArg(text, "cbsSpec")
 
         control = leaf / "cbmProc.control"
         gate = control.read_text().strip() if control.is_file() else defaultGate
-        status = leaf / "cbmProc.status"
-        statusLines = status.read_text().splitlines() if status.is_file() else []
+        # The status is the host's record, under /bisos/var/cbm/<leafRel>/ (since 2026-11-24).
+        plantDir = leaf.resolve()
+        statusLines = cbmProc_seedInfo.statusRead(plantDir).splitlines()
         lastStatus = statusLines[-1] if statusLines else ""
 
         hereName = hereNameOf.get(name, name)
@@ -125,10 +161,11 @@ def capabilities(cbmBase: pathlib.Path, probe: bool = True, verifyBy: dict | Non
         description = descriptionOf.get(name) or (port.portDescription if port else "")
         package, repoUrl = _repoOf(cbsSpec)
 
-        order = _branchesOrdered(leaf.parent)
         result.append({
             "realm": realm,
+            "subRealms": list(parts[1:-2]),
             "capabilityType": capabilityType,
+            "group": group,
             "name": name,
             "gate": gate,
             "lastStatus": lastStatus,
@@ -143,11 +180,14 @@ def capabilities(cbmBase: pathlib.Path, probe: bool = True, verifyBy: dict | Non
             # This site is snapshotted before its own vhost exists: not probed.
             "isThisSite": name == thisSiteName,
             "httpStatus": _probe(url) if (url and probe and name != thisSiteName) else None,
-            "walkOrder": order.index(leafName) if leafName in order else len(order),
-            "slug": f"/capabilities/{realm}/{capabilityType}/{name}/",
-            "verify": _verifyOf((verifyBy or {}).get(f"{realm}/{capabilityType}/{leafName}")),
+            "walkKey": _walkKey(cbmBase, leaf),
+            "leaf": str(leaf),
+            "slug": f"/capabilities/{group}/{name}/",
+            "verify": _verifyOf((verifyBy or {}).get(str(cbmProc_seedInfo.leafRel(plantDir)))),
         })
-    result.sort(key=lambda c: (c["realm"], c["capabilityType"], c["walkOrder"], c["name"]))
+    result.sort(key=lambda c: c["walkKey"])
+    for c in result:
+        del c["walkKey"]
     return result
 
 

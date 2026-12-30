@@ -41,10 +41,14 @@ ftoBranchProc.spcs -i fto_forwardToLeaves --cmndName=cbm_materialize`
     <li><strong>CBM</strong> --- Capability Bundle Materialization: a CBS turned into running state on this host.</li>
   </ul>
   <p>
-    A CBM <em>leaf</em> lives at <code>/bisos/platform/sys/cbm/&lt;realm&gt;/&lt;capabilityType&gt;/&lt;name&gt;/</code>
-    and points at a CBS (<code>cbmProc.spcs</code>), with a gate (<code>cbmProc.control</code>) and an outcome
-    log (<code>cbmProc.status</code>). The gate is <em>enabled</em> (materialized with the tree),
-    <em>available</em> (planted, not materialized automatically) or <em>disabled</em> (skipped). The
+    A CBM <em>leaf</em> lives at
+    <code>/bisos/platform/sys/cbm/&lt;realm&gt;[/&lt;subRealm&gt;...]/&lt;capabilityType&gt;/&lt;name&gt;/</code>
+    (e.g. <code>platform/virt/sysd/kvm</code>) and points at a CBS (<code>cbmProc.spcs</code>), with a gate
+    (<code>cbmProc.control</code>); its outcome log (<code>cbmProc.status</code>) is kept under
+    <code>/bisos/var/cbm/</code>. The gate is <em>enabled</em> (materialized with the tree),
+    <em>available</em> (planted, not materialized automatically) or <em>disabled</em> (skipped). An enabled
+    leaf whose CBS does not qualify on this platform (its PlatformModel, or the branch it is materialized
+    from) is <em>disqualified</em>: skipped, and the status says why. The
     <a href="/capabilities/">Capabilities</a> tables show exactly this.
   </p>
 

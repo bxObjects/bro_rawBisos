@@ -21,7 +21,8 @@ export const capabilities = capabilitiesSnapshot.capabilities
 // The snapshot lists the layers bottom up; the site shows them top down, as a stack.
 export const layersTopDown = [...layersSnapshot.layers].reverse()
 
-export const groupKey = (c) => `${c.realm}/${c.capabilityType}`
+// A leaf's group: the path above it, realm[/subRealm...]/capabilityType (older snapshots: realm/capabilityType).
+export const groupKey = (c) => c.group || `${c.realm}/${c.capabilityType}`
 
 export function capabilityGroups() {
   const groups = new Map()

@@ -50,10 +50,14 @@ is one item in the generator. The rules, as agreed (2026-10-17):
 * A Snapshot, Not a Live View
 
 The tables are what the CBM tree said when the site was built. =content/bin/platformCapabilities.py=
-reads each leaf under =/bisos/platform/sys/cbm/= (=cbmProc.spcs= parsed as text, =cbmProc.control=,
-the last line of =cbmProc.status=), takes the =.internal= name, IP and port from =bisos.banna=, probes
-each =.internal= URL once, and writes =content/data/capabilities.json=. The pages, the tabs and one
-page per leaf are built from that file. Refresh with =cbm/platform-assemble.cs -i siteBuild=.
+reads each leaf under =/bisos/platform/sys/cbm/=, at any depth (=platform/virt/sysd/kvm=):
+=cbmProc.spcs= parsed as text, =cbmProc.control=, the last line of its =cbmProc.status= (under
+=/bisos/var/cbm/=, not in the leaf). It takes the =.internal= name, IP and port from =bisos.banna=,
+probes each =.internal= URL once, adds each leaf's verdict from the latest =fullyVerify= report
+(=disqualified=: its CBS does not qualify on this platform), and writes =content/data/capabilities.json=,
+in walk order. The pages, the tabs and one page per group and per leaf
+(=pages/capabilities/[...path].astro=) are built from that file. =sysCbmManage.cs -i fullyMaterialize=
+refreshes it last, after its =fullyVerify=; by hand: =cbm/platform-assemble.cs -i siteBuild=.
 
 Checking live from the browser was set aside: each =.internal= name is a different origin.
 
@@ -84,7 +88,7 @@ web/astro/
 | =content/bin/platformLayers.py=       | facter + checks -> =content/data/platformLayers.json=     |
 | =site/src/lib/content.mjs=            | reads =content/data/= at build time; refuses without it   |
 | =site/src/lib/menu.mjs=               | the tabs and Capabilities' left tree (and the sitemap):   |
-|                                       | groups by =realm/capabilityType= and their leaves         |
+|                                       | groups (=realm[/subRealm...]/capabilityType=), leaves     |
 | =site/src/pages/=                     | Home, Platform Layers and one page per layer,             |
 |                                       | Capabilities with one page per group and per leaf,        |
 |                                       | rawBisosCBMs, Sitemap, 404                                |

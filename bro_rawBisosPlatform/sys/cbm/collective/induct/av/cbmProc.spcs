@@ -12,10 +12,9 @@
 * This file is a *pointer* to the CBS executable. cbm_* verbs
 * subprocess-invoke that executable at dispatch time.
 *
-* No cbmBootstrap-sbom.pcs yet: bisos.av 0.1 on PyPI predates av-cbs.pcs. The clone comes from bsip4's
-* bxRepos-gitist.pcs, and the CBS's av-sbom.pcs and av-assemble.cs are on PATH once that clone is
-* installed (py3/pypiProc.sh -i pkgReInstall). Once a release carries the CBS: a bootstrap with
-* pp("bisos.av") and a basename cbsSpec, as the vscodeClaude leaf.
+* cbmBootstrap-sbom.pcs installs bisos.av (0.11 and later carry av-cbs.pcs, av-sbom.pcs and
+* av-assemble.cs), so the CBS is named by basename. Before 2026-12-30 it was the clone's absolute path,
+* which failed on a fresh platform: av-sbom.pcs was not on PATH.
 *
 * cbsSpec resolution:
 *   - "/some/path" or path with '/'  -> use as-is (absolute lock)
@@ -30,6 +29,6 @@ from bisos.capability import cbmProc_seedInfo
 
 cbmProc_seedInfo.setup(
     capabilityName="av",
-    cbsSpec="/bisos/git/bxRepos/bisos-pip/av/py3/bin/av-cbs.pcs",
+    cbsSpec="av-cbs.pcs",
     verifySpec="av-assemble.cs -i toolchainCheck",
 )

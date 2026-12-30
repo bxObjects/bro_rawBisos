@@ -1,0 +1,40 @@
+#!/usr/bin/env python
+
+""" #+begin_org
+* cbmProc.spcs --- siteRegistrarsInv as a collective-realm rpyc capability: the invokers
+*
+* Planted location: sys/cbm/collective/rpyc/siteRegistrarsInv/cbmProc.spcs
+* Realm:            collective
+* CapabilityType:   rpyc           (PyCS RPyC)
+* CapabilityName:   siteRegistrarsInv
+*
+* CBM sits on top of CBS --- it does NOT duplicate CBS content.
+* This file is a *pointer* to the CBS executable. cbm_* verbs
+* subprocess-invoke that executable at dispatch time, with --materializer=<bxo>:collective/rpyc.
+*
+* Perf and Inv: one capability each, with its own CBS and assemble (until 2026-12-30 one CBS, both leaves
+* named siteRegistrars, selected by the Materializer):
+*   site/rpyc/siteRegistrarsPerf        the performer: unit siteRegistrars, its SAP (the site's registrar)
+*   collective/rpyc/siteRegistrarsInv   the invokers: their SAP, from the site's registrars/*/inv.fps
+* On Generic-Public both are enabled: the platform is the registrar of the dummy site (bro_rawBisosSite,
+* store bro_rawBisosSiteRegistrars) and registers itself with it. On a sited platform the Perf leaf is
+* enabled only on the site's registrar platform; the Inv leaf on every platform.
+*
+* cbmBootstrap-sbom.pcs installs bisos.siteRegistrars, which carries siteRegistrarsInv-cbs.pcs and its assemble, so they are named by basename.
+*
+* cbsSpec resolution:
+*   - "/some/path" or path with '/'  -> use as-is (absolute lock)
+*   - bare basename                  -> shutil.which() against PATH
+#+end_org """
+
+# --- atexit hook: register cbmProc-seed.cs as this file's seed ---
+from bisos.capability import cbmProc_seed  # noqa: F401  _atExit_
+
+# --- declare which capability this leaf represents + point to CBS ---
+from bisos.capability import cbmProc_seedInfo
+
+cbmProc_seedInfo.setup(
+    capabilityName="siteRegistrarsInv",
+    cbsSpec="siteRegistrarsInv-cbs.pcs",
+    verifySpec="siteRegistrarsInv-assemble.cs --materializer={materializer} -i verify",
+)

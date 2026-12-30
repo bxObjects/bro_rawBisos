@@ -1,22 +1,24 @@
 #!/usr/bin/env python
+
 """ #+begin_org
-* cbmProc.spcs --- facterPerf as a collective-realm rpyc capability
+* cbmProc.spcs --- facterPerf as a collective-realm rpyc capability: the performer
 *
 * Planted location: sys/cbm/collective/rpyc/facterPerf/cbmProc.spcs
 * Realm:            collective
-* CapabilityType:   rpyc       (a PyCS RPyC performer as a systemd unit)
-* CapabilityName:   facterPerf (bisos.facter: facter-roPerf.cs, unit facter, svcFacter on 127.0.0.1:23005)
+* CapabilityType:   rpyc           (PyCS RPyC)
+* CapabilityName:   facterPerf
 *
 * CBM sits on top of CBS --- it does NOT duplicate CBS content.
 * This file is a *pointer* to the CBS executable. cbm_* verbs
-* subprocess-invoke that executable at dispatch time.
+* subprocess-invoke that executable at dispatch time, with --materializer=<bxo>:collective/rpyc.
 *
-* The CBS's assemble also creates the invoker's SAP (facter-roInv.cs --perfName=here).
+* Perf and Inv: one capability each, with its own CBS and assemble (until 2026-12-30 one facter-cbs.pcs
+* and facter-assemble.cs, from the facterPerf leaf, made both SAPs):
+*   collective/rpyc/facterPerf   the performer: facter-roPerf.cs as the unit facter, svcFacter on 127.0.0.1:23005
+*   collective/rpyc/facterInv    the invoker: facter-roInv.cs reaching this platform's performer as perfName=here
+* facterInv is walked after facterPerf.
 *
-* No cbmBootstrap-sbom.pcs yet: bisos.facter 1.34 on PyPI predates facter-cbs.pcs. The clone comes
-* from bisos.common's registry, and the CBS's facter-sbom.pcs, facter-assemble.cs and
-* facter-roPerf-sysd.pcs are on PATH once that clone is installed (py3/pypiProc.sh -i pkgReInstall).
-* Once a release carries the CBS: a bootstrap with pp("bisos.facter") and a basename cbsSpec.
+* cbmBootstrap-sbom.pcs installs bisos.facter, which carries facterPerf-cbs.pcs and its assemble, so they are named by basename.
 *
 * cbsSpec resolution:
 *   - "/some/path" or path with '/'  -> use as-is (absolute lock)
@@ -31,6 +33,6 @@ from bisos.capability import cbmProc_seedInfo
 
 cbmProc_seedInfo.setup(
     capabilityName="facterPerf",
-    cbsSpec="/bisos/git/bxRepos/bisos-pip/facter/py3/bin/facter-cbs.pcs",
-    verifySpec="facter-assemble.cs --materializer={materializer} -i verify",
+    cbsSpec="facterPerf-cbs.pcs",
+    verifySpec="facterPerf-assemble.cs --materializer={materializer} -i verify",
 )

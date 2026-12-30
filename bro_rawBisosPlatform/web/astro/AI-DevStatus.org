@@ -25,6 +25,15 @@ Note to a fresh Claude: this file is intentionally sparse at project start.
 Fill in the sections below when asked to update, following the structure provided.
 
 * Current State
+  2026-12-30 (from a bisos-pip/av session; bisos-pip/capability AI-WorkPlan.org 5.8):
+  - =platformCapabilities.py= finds leaves at any depth (the =platform/virt/...= branch was missing),
+    reads each status from =/bisos/var/cbm/= (=cbmProc_seedInfo.statusRead=; the in-leaf files were
+    frozen at 2026-11-13 and are removed), orders by the walk (=sysCbmManage_csu.verifyWalkRoots=, then
+    each =branchesOrdered=), keys verdicts by the full =leafRel=, and records =group= and =subRealms=.
+  - Routes: =pages/capabilities/[...path].astro= (a group or a leaf) replaces =[realm]/[type]/=.
+    =Verdict.astro= shows =disqualified= muted; the capabilities and rawBisosCBMs pages say what it means.
+  - netbox's "no vhost": the snapshot was taken in =collective/hereWeb=, before =site/hereWeb/netbox=
+    was materialized. =fullyMaterialize= now builds this site again after its =fullyVerify=.
   2026-11-26 (from a bisos-pip/b session; uncommitted):
   - =content/bin/platformCapabilities.py= built each URL as =http://{hereName}.here/= (missed by the
     banna Stage 4 rename); it now uses =tcpPorts.hereFqdn=. The Gatsby copy too.

@@ -1,0 +1,38 @@
+#!/usr/bin/env python
+
+""" #+begin_org
+* cbmProc.spcs --- facterInv as a collective-realm rpyc capability: the invoker
+*
+* Planted location: sys/cbm/collective/rpyc/facterInv/cbmProc.spcs
+* Realm:            collective
+* CapabilityType:   rpyc           (PyCS RPyC)
+* CapabilityName:   facterInv
+*
+* CBM sits on top of CBS --- it does NOT duplicate CBS content.
+* This file is a *pointer* to the CBS executable. cbm_* verbs
+* subprocess-invoke that executable at dispatch time, with --materializer=<bxo>:collective/rpyc.
+*
+* Perf and Inv: one capability each, with its own CBS and assemble (until 2026-12-30 one facter-cbs.pcs
+* and facter-assemble.cs, from the facterPerf leaf, made both SAPs):
+*   collective/rpyc/facterPerf   the performer: facter-roPerf.cs as the unit facter, svcFacter on 127.0.0.1:23005
+*   collective/rpyc/facterInv    the invoker: facter-roInv.cs reaching this platform's performer as perfName=here
+* facterInv is walked after facterPerf.
+*
+* cbmBootstrap-sbom.pcs installs bisos.facter, which carries facterInv-cbs.pcs and its assemble, so they are named by basename.
+*
+* cbsSpec resolution:
+*   - "/some/path" or path with '/'  -> use as-is (absolute lock)
+*   - bare basename                  -> shutil.which() against PATH
+#+end_org """
+
+# --- atexit hook: register cbmProc-seed.cs as this file's seed ---
+from bisos.capability import cbmProc_seed  # noqa: F401  _atExit_
+
+# --- declare which capability this leaf represents + point to CBS ---
+from bisos.capability import cbmProc_seedInfo
+
+cbmProc_seedInfo.setup(
+    capabilityName="facterInv",
+    cbsSpec="facterInv-cbs.pcs",
+    verifySpec="facterInv-assemble.cs -i verify",
+)

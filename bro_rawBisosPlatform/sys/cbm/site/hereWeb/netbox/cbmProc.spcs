@@ -12,9 +12,10 @@
 * This file is a *pointer* to the CBS executable. cbm_* verbs
 * subprocess-invoke that executable at dispatch time, with --materializer=<bxo>:site/hereWeb.
 *
-* No cbmBootstrap-sbom.pcs yet: bisos.netbox is not on PyPI. The clone comes from the platform (bsip4's
-* bxRepos-gitist.pcs), installed with py3/pypiProc.sh; then a bootstrap with pp("bisos.netbox") and a
-* basename cbsSpec. Needs bisos.postgres's server: collective/sysd/postgres, walked first.
+* cbmBootstrap-sbom.pcs installs bisos.netbox (0.1 and later carry netbox-cbs.pcs and its siblings), so
+* the CBS is named by basename. Before 2026-12-30 it was the clone's absolute path, which failed on a
+* fresh platform: netboxCbs-sbom.pcs was not on PATH. Needs bisos.postgres's server:
+* collective/sysd/postgres, walked first.
 *
 * cbsSpec resolution:
 *   - "/some/path" or path with '/'  -> use as-is (absolute lock)
@@ -29,7 +30,7 @@ from bisos.capability import cbmProc_seedInfo
 
 cbmProc_seedInfo.setup(
     capabilityName="netbox",
-    cbsSpec="/bisos/git/bxRepos/bisos-pip/netbox/py3/bin/netbox-cbs.pcs",
+    cbsSpec="netbox-cbs.pcs",
     verifyUnits=["netbox", "netbox-rq"],
     verifySpec="netboxAdmin.cs -i driftCheck",
 )

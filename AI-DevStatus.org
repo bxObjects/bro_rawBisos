@@ -25,6 +25,21 @@ Note to a fresh Claude: this file is intentionally sparse at project start.
 Fill in the sections below when asked to update, following the structure provided.
 
 * Current State
+- 2026-12-30 (from a bisos-pip/av session; bisos-pip/facter 2.9, bisos-pip/siteRegistrars 2.2): rpyc Perf and Inv
+  are two capabilities, each with its own CBS and leaf (Mohsen). =site/rpyc/siteRegistrars/= is now
+  =site/rpyc/siteRegistrarsPerf/=, =collective/rpyc/siteRegistrars/= is =collective/rpyc/siteRegistrarsInv/=, and
+  =collective/rpyc/facterInv/= is new (after facterPerf). All four have =cbmBootstrap-sbom.pcs= and basename
+  =cbsSpec=s (=facterPerf-cbs.pcs=, =facterInv-cbs.pcs=, =siteRegistrarsPerf-cbs.pcs=, =siteRegistrarsInv-cbs.pcs=):
+  releases of bisos.facter and bisos.siteRegistrars must come before other hosts pull this. =cbm_verify= ok
+  at all four here (the clones' =py3/bin= on PATH).
+- 2026-12-30 (from a bisos-pip/av session): a rawBisosCbm run on a fresh deb13 container (2026-12-29)
+  failed av, netbox and kvm: their leaves named the CBS by the clone's absolute path, without a
+  bootstrap, and the packages were not pip-installed there (=av-sbom.pcs: command not found=,
+  =netboxCbs-sbom.pcs: command not found=, =No module named 'bisos.kvm'=). Now each has a
+  =cbmBootstrap-sbom.pcs= (=pp("bisos.av")=, =pp("bisos.netbox")=, =pp("bisos.kvm")=; the releases 0.11, 0.1
+  and 0.11 carry the CBSs) and basename =cbsSpec= (and kvm's =verifySpec=). Checked here: =pipPkgs_list=
+  of each, the basenames resolve, =cbm_verify= of av (ok) and kvm (disqualified). Not materialized.
+  Also the platform site (=web/astro=, its own AI-DevStatus.org) shows every leaf and the disqualified verdict.
 - 2026-12-29 (from a bisos-pip/av session, for bisos-pip/cmdb AI-WorkPlan.org 3.2): branch files for
   =site/= (=rpyc=, then =hereWeb=), =site/rpyc/=, =site/hereWeb/= and =collective/rpyc/= (facterPerf,
   siteRegistrars), so that bisos.capability's =sysCbmManage.cs= walks them, and =platform/=, after
@@ -156,7 +171,7 @@ bro_rawBisos/                       # this repo (one BRO)
 │       │   └── bro_rawBisosPals/value  # FP pointer to sibling
 │       └── cbm/                    # Capability Bundle Materialization tree
 │           ├── platform/           # realm (empty)
-│           ├── site/               # realm: rpyc/siteRegistrars/ (performer), hereWeb/netbox/ (2026-12-28)
+│           ├── site/               # realm: rpyc/siteRegistrarsPerf/, hereWeb/netbox/ (2026-12-28)
 │           ├── pals/               # realm (empty)
 │           ├── user/               # realm (empty)
 │           └── collective/         # realm (populated)
@@ -168,8 +183,9 @@ bro_rawBisos/                       # this repo (one BRO)
 │               │       └── cbmBootstrap-sbom.pcs   # pip bisos.airflow into bisos3
 │               ├── hereMail/       # capabilityType (empty)
 │               ├── rpyc/           # capabilityType
-│               │   ├── facterPerf/ # cbmProc.spcs, cbmProc.control (since 2026-12-26)
-│               │   └── siteRegistrars/ # the invokers (since 2026-12-28)
+│               │   ├── facterPerf/ # the performer (since 2026-12-26)
+│               │   ├── facterInv/  # the invoker (since 2026-12-30)
+│               │   └── siteRegistrarsInv/ # the invokers (since 2026-12-28; renamed 2026-12-30)
 │               └── induct/         # capabilityType
 ├── bro_rawBisosPals/               # PALS placeholder
 ├── bro_rawBisosSite/               # -> /bisos/site/ on raw-bisos; registrars/ (the dummy site)
