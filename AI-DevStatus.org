@@ -25,6 +25,12 @@ Note to a fresh Claude: this file is intentionally sparse at project start.
 Fill in the sections below when asked to update, following the structure provided.
 
 * Current State
+- 2026-12-31 (from a bisos-pip/av session; bisos/raw AI-WorkPlan.org 3.6, bisos-pip/vagrantBaseBoxes 2.2):
+  a new top-level directory, =bro_sysChar_guest_freshDebian13/= (Mohsen): a guest leaf in the sysChar =.fps=
+  shape plus =self/guest.fps= (guestName, abode Auto, debInstAcct vagrant), naming the box
+  =bx/debian-13.trixie-amd64/netinst/us=, sizing medium. Read only; =rawBuildGuest.cs= makes numbered
+  instances of it under =/bisos/var/rawBuild/guests/=. The kvmImages leaf's assemble now boots one after
+  the build (create, reach, halt) and its verifySpec checks it. Not run on a box yet.
 - 2026-12-30, last (from a bisos-pip/av session; bisos-pip/vagrantBaseBoxes AI-WorkPlan.org 2.1): the
   kvmImages placeholder is a leaf, =platform/virt/induct/kvmImages/= (gate =available=; bootstrap
   =pp("bisos.vagrantBaseBoxes")=, basename =cbsSpec=: needs the release after 0.23), in =virt/induct='s

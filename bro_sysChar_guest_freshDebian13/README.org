@@ -1,0 +1,43 @@
+#+title: bro_sysChar_guest_freshDebian13 --- A Fresh Debian 13 Guest
+#+OPTIONS: toc:nil
+
+A *guest leaf*: what =rawBuildGuest.cs= (=/bisos/core/raw/rebuild=, repo =bisos/raw=) needs to make a KVM
+guest (VM) of a fresh Debian 13, from the base box that the kvmImages capability builds. It is the guest
+counterpart of a =bro_dockerfiles= container leaf: public, and read only --- nothing is written here.
+
+#+begin_src sh
+rawBuildGuest.cs -i procGuest --freshDeb=13 --steps='["create", "reach", "halt"]'
+rawBuildGuest.cs -i procGuest --guest=/bisos/git/bxRepos/bxObjects/bro_rawBisos/bro_sysChar_guest_freshDebian13 --steps='["create", "reach"]'
+rawBuildGuest.cs -i guestsPs --freshDeb=13
+#+end_src
+
+* The File Params
+
+In the shape of a sysChar BPO (as =sysCharGuestMaterialize.sh= reads one), plus =self/guest.fps=:
+
+| File param                          | Value                                  | Meaning                                   |
+|-------------------------------------+----------------------------------------+-------------------------------------------|
+| =sysChar/sysInfo.fps/distro=          | =deb13=                                  | Debian 13                                 |
+| =sysChar/sysInfo.fps/distroType=      | =generic=                                | no desktop, nothing added                 |
+| =sysChar/virtSpec.fps/virtType=       | =kvm=                                    | libvirt, through vagrant-libvirt          |
+| =sysChar/virtSpec.fps/sizing=         | =medium=                                 | 2048 MiB, 2 CPUs                          |
+| =sysChar/virtSpec.fps/vagBaseBox=     | =bx/debian-13.trixie-amd64/netinst/us=   | the box (bro_vagrantDebianBaseBoxes, UEFI) |
+| =self/guest.fps/guestName=            | =freshDebian13=                          | instances are =freshDebian13-<N>=           |
+| =self/guest.fps/abode=                | =Auto=                                   | NAT only                                  |
+| =self/guest.fps/debInstAcct=          | =vagrant=                                | the box's install account (vagrant/vagrant) |
+
+Boot only: the leaf provisions nothing. A Raw-BISOS guest is the same leaf with more steps
+(=rawBisosBase=, =reboot=, =rawBisosCBMs=, =verify=).
+
+* Where Things Go
+
+- Instances: =/bisos/var/rawBuild/guests/freshDebian13/<N>/= --- a generated Vagrantfile, vagrant's
+  =.vagrant/=, and =procGuest.log= (one line per run). Each =create= makes the next =N=; all are kept.
+- The libvirt domain =freshDebian13-<N>= (=qemu:///system=), listed by virt-manager.
+
+* Who Uses It
+
+- The kvmImages CBM (=sys/cbm/platform/virt/induct/kvmImages=, bisos.vagrantBaseBoxes): after building the
+  box, a new instance with =create=, =reach=, =halt=, so the image is checked by a boot and stays as a
+  shut-off VM. Its verify runs =rawBuildGuest.cs -i guestVerify=.
+- =rawBuildGuest.cs= by hand: Raw-BISOS rebuilds on a guest (bisos/raw AI-WorkPlan.org 3.6).

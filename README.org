@@ -17,6 +17,7 @@ placeholders, and user defaults.
   - [[#bro_rawbisospals][bro_rawBisosPals/]]
   - [[#bro_rawbisossite][bro_rawBisosSite/]]
   - [[#bro_rawbisosuser--bro_rawbisosdefaultuser][bro_rawBisosUser/ + bro_rawBisosDefaultUser/]]
+  - [[#bro_syschar_guest_freshdebian13][bro_sysChar_guest_freshDebian13/]]
 - [[#current-focus][Current Focus]]
 
 * Scope of This Repo
@@ -92,6 +93,15 @@ User-account content: =bro_rawBisosUser/= is used by =~/bpos/=
 (the =bystar= account's own BPO). =bro_rawBisosDefaultUser/=
 provides the defaults inherited by freshly-created =/bxo/=
 accounts.
+
+** bro_sysChar_guest_freshDebian13/
+
+A guest leaf: the file params (sysChar shape) of a fresh Debian 13
+KVM guest, read by =rawBuildGuest.cs= (=/bisos/core/raw/rebuild=) to
+make numbered instances of it. The kvmImages CBM boots one after
+building the base box. Not linked under =/bisos/=.
+
+See: [[file:bro_sysChar_guest_freshDebian13/README.org][bro_sysChar_guest_freshDebian13/README.org]]
 
 * Current Focus
 
